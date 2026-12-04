@@ -4,12 +4,12 @@
 ========================================= */
 
 .sport-shell {
-  --sp-accent: #2563eb;
-  --sp-green: #15803d;
-  --sp-red: #b42318;
-  --sp-orange: #b54708;
-  --sp-border: #e5e7eb;
-  --sp-soft: #f8fafc;
+  --sp-accent: var(--mh-fg-2563eb);
+  --sp-green: var(--mh-fg-15803d);
+  --sp-red: var(--mh-fg-b42318);
+  --sp-orange: var(--mh-fg-b54708);
+  --sp-border: var(--mh-border-e5e7eb);
+  --sp-soft: var(--mh-bg-f8fafc);
 }
 
 .sport-tabs {
@@ -25,8 +25,8 @@
 .sport-tab {
   flex-shrink: 0;
   border: 1px solid var(--sp-border);
-  background: #fff;
-  color: #667085;
+  background: var(--mh-bg-ffffff);
+  color: var(--mh-fg-667085);
   padding: 9px 13px;
   border-radius: 999px;
   font-size: 13px;
@@ -77,7 +77,7 @@
 
 .sport-action-card {
   border: 1px solid var(--sp-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border-radius: 18px;
   padding: 16px;
   text-align: left;
@@ -98,7 +98,7 @@
 
 .sport-action-card small {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   margin-top: 5px;
   line-height: 1.35;
 }
@@ -117,7 +117,7 @@
 
 .sport-section-head p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 13px;
 }
 
@@ -132,7 +132,7 @@
 .sport-history-row,
 .sport-progress-card,
 .sport-workout-exercise {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--sp-border);
   border-radius: 17px;
   box-shadow: 0 6px 24px rgba(0,0,0,.04);
@@ -168,7 +168,7 @@
 .sport-program p,
 .sport-exercise p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
 }
 
@@ -186,12 +186,12 @@
 
 .sport-exercise {
   padding: 12px;
-  background: #fbfcfd;
+  background: var(--mh-bg-fbfcfd);
   box-shadow: none;
 }
 
 .sport-exercise-meta {
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
   margin-top: 5px;
 }
@@ -201,8 +201,8 @@
   margin-top: 7px;
   border-radius: 999px;
   padding: 4px 8px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--mh-bg-eff6ff);
+  color: var(--mh-fg-1d4ed8);
   font-size: 11px;
   font-weight: 800;
 }
@@ -210,14 +210,14 @@
 .sport-empty {
   text-align: center;
   padding: 30px 18px;
-  border: 1px dashed #cfd4dc;
-  background: #fff;
-  color: #667085;
+  border: 1px dashed var(--mh-border-cfd4dc);
+  background: var(--mh-bg-ffffff);
+  color: var(--mh-fg-667085);
   border-radius: 18px;
 }
 
 .sport-empty h3 {
-  color: #111827;
+  color: var(--mh-fg-111827);
   margin-bottom: 5px;
 }
 
@@ -234,7 +234,7 @@
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: #eef2f6;
+  background: var(--mh-bg-eef2f6);
   display: grid;
   place-items: center;
   font-size: 21px;
@@ -252,12 +252,12 @@
 
 .sport-history-main small {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   margin-top: 4px;
 }
 
 .sport-history-date {
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -284,8 +284,8 @@
   display: inline-flex;
   margin-top: 6px;
   border-radius: 999px;
-  background: #eef2f6;
-  color: #475467;
+  background: var(--mh-bg-eef2f6);
+  color: var(--mh-fg-475467);
   padding: 4px 8px;
   font-size: 11px;
   font-weight: 750;
@@ -306,7 +306,7 @@
 }
 
 .sport-set-head {
-  color: #98a2b3;
+  color: var(--mh-fg-98a2b3);
   font-size: 10px;
   font-weight: 800;
   text-align: center;
@@ -316,7 +316,7 @@
   text-align: center;
   font-size: 12px;
   font-weight: 800;
-  color: #667085;
+  color: var(--mh-fg-667085);
 }
 
 .sport-set-row input {
@@ -326,7 +326,7 @@
   border-radius: 10px;
   padding: 9px 6px;
   text-align: center;
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   outline: none;
 }
 
@@ -339,7 +339,7 @@
   height: 32px;
   border: 0;
   border-radius: 9px;
-  background: #fee4e2;
+  background: var(--mh-bg-fee4e2);
   color: var(--sp-red);
   cursor: pointer;
 }
@@ -369,7 +369,7 @@
 }
 
 .sport-progress-head small {
-  color: #667085;
+  color: var(--mh-fg-667085);
   display: block;
   margin-top: 3px;
 }
@@ -383,7 +383,7 @@
 .sport-progress-bar {
   height: 8px;
   border-radius: 999px;
-  background: #eef2f6;
+  background: var(--mh-bg-eef2f6);
   overflow: hidden;
 }
 
@@ -401,14 +401,14 @@
 }
 
 .sport-progress-stat {
-  background: #f8fafc;
+  background: var(--mh-bg-f8fafc);
   border-radius: 12px;
   padding: 10px;
 }
 
 .sport-progress-stat span {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 10px;
   margin-bottom: 4px;
 }
@@ -426,7 +426,7 @@
 .sport-progress-status.behind { color: var(--sp-orange); }
 
 .sport-detail-section {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--sp-border);
   border-radius: 17px;
   padding: 15px;
@@ -439,7 +439,7 @@
 
 .sport-detail-exercise {
   padding: 10px 0;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--mh-border-eef2f6);
 }
 
 .sport-detail-exercise:last-child {
@@ -452,7 +452,7 @@
 
 .sport-detail-exercise small {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   margin-top: 4px;
   line-height: 1.45;
 }
@@ -461,8 +461,8 @@
   margin-top: 14px;
   padding: 13px;
   border-radius: 15px;
-  background: #f0fdf4;
-  color: #166534;
+  background: var(--mh-bg-f0fdf4);
+  color: var(--mh-fg-166534);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -498,7 +498,7 @@
 }
 
 .sport-goal-card {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--sp-border);
   border-radius: 17px;
   padding: 15px;
@@ -516,7 +516,7 @@
 
 .sport-goal-card p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
 }
 
@@ -528,14 +528,14 @@
 }
 
 .sport-goal-metric {
-  background: #f8fafc;
+  background: var(--mh-bg-f8fafc);
   border-radius: 12px;
   padding: 10px;
 }
 
 .sport-goal-metric span {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 10px;
   margin-bottom: 4px;
 }
@@ -569,7 +569,7 @@
 
 .sport-performance-goal,
 .sport-auto-program {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--sp-border);
   border-radius: 18px;
   padding: 15px;
@@ -585,7 +585,7 @@
 .sport-performance-goal p,
 .sport-auto-program p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -594,8 +594,8 @@
   display: inline-flex;
   padding: 4px 8px;
   border-radius: 999px;
-  background: #eef2f6;
-  color: #475467;
+  background: var(--mh-bg-eef2f6);
+  color: var(--mh-fg-475467);
   font-size: 10px;
   font-weight: 850;
   letter-spacing: .03em;
@@ -621,11 +621,11 @@
   gap: 12px;
   margin-top: 10px;
   font-size: 11px;
-  color: #667085;
+  color: var(--mh-fg-667085);
 }
 
 .sport-auto-program-summary strong {
-  color: #111827;
+  color: var(--mh-fg-111827);
 }
 
 .sport-plan-next-list {
@@ -641,8 +641,8 @@
   gap: 12px;
   padding: 10px 11px;
   border-radius: 13px;
-  background: #f8fafc;
-  border: 1px solid #edf1f5;
+  background: var(--mh-bg-f8fafc);
+  border: 1px solid var(--mh-border-edf1f5);
 }
 
 .sport-plan-next strong {
@@ -653,16 +653,16 @@
 .sport-plan-next small {
   display: block;
   margin-top: 3px;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 10px;
 }
 
 .sport-goal-form-block {
   margin-top: 10px;
   padding: 13px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--mh-border-e5e7eb);
   border-radius: 15px;
-  background: #f8fafc;
+  background: var(--mh-bg-f8fafc);
 }
 
 .sport-goal-form-block > strong {
@@ -674,9 +674,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 13px;
-  border: 1px solid #dbe5f0;
+  border: 1px solid var(--mh-border-dbe5f0);
   border-radius: 15px;
-  background: #f8fbff;
+  background: var(--mh-bg-f8fbff);
   cursor: pointer;
 }
 
@@ -695,7 +695,7 @@
 }
 
 .sport-plan-checkbox small {
-  color: #667085;
+  color: var(--mh-fg-667085);
   margin-top: 4px;
   line-height: 1.4;
 }
@@ -715,17 +715,17 @@
 /* =========================================
    V14 — SPORT ADVANCED
 ========================================= */
-.sport-load-card{margin-top:12px;background:#fff;border:1px solid var(--sp-border);border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.04)}
-.sport-load-card.warning{border-color:#f6c177;background:#fffaf2}.sport-load-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sport-load-head span{display:block;font-size:10px;color:#667085;font-weight:850}.sport-load-head strong{display:block;margin-top:4px;font-size:17px}.sport-load-head b{font-size:15px}.sport-load-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.sport-load-grid>div{background:#f8fafc;border-radius:12px;padding:10px}.sport-load-grid span{display:block;font-size:10px;color:#667085}.sport-load-grid strong{display:block;margin-top:4px;font-size:13px}.sport-load-card p{margin:10px 0 0;font-size:11px;color:#8a4b0f;line-height:1.45}
-.sport-record-groups{display:grid;gap:12px}.sport-record-group{background:#fff;border:1px solid var(--sp-border);border-radius:18px;padding:14px}.sport-record-group-head{display:flex;gap:10px;align-items:center}.sport-record-group-head>span{font-size:25px}.sport-record-group-head strong,.sport-record-group-head small{display:block}.sport-record-group-head small{color:#667085;margin-top:3px;font-size:10px}.sport-record-list{display:grid;gap:7px;margin-top:12px}.sport-record-row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#f8fafc;border-radius:12px;padding:10px}.sport-record-row strong,.sport-record-row small{display:block}.sport-record-row small{font-size:10px;color:#667085;margin-top:2px}.sport-record-row b{font-size:15px}.sport-empty.compact{padding:14px}
-.sport-day-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.sport-day-option input{position:absolute;opacity:0;pointer-events:none}.sport-day-option span{display:grid;place-items:center;height:38px;border:1px solid #d0d5dd;border-radius:11px;background:#fff;font-size:11px;font-weight:800;cursor:pointer}.sport-day-option input:checked+span{background:#111827;color:#fff;border-color:#111827}
-.sport-multi-exercise-row{display:grid;grid-template-columns:minmax(0,1fr) auto 38px;gap:8px;align-items:end;padding:11px 0;border-bottom:1px solid #e5e7eb}.sport-multi-exercise-row:last-child{border-bottom:0}.sport-multi-values{display:grid;grid-template-columns:repeat(4,78px);gap:6px}.sport-multi-values span{display:block;font-size:9px;color:#667085;margin-bottom:3px}.sport-multi-values input{width:100%;padding:9px 7px}.sport-multi-progress-list{display:grid;gap:7px;margin-top:12px}.sport-multi-progress-row{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#f8fafc;border-radius:12px;padding:10px}.sport-multi-progress-row strong,.sport-multi-progress-row small{display:block}.sport-multi-progress-row small{margin-top:3px;color:#667085;font-size:10px}.sport-multi-progress-row b{font-size:13px}
+.sport-load-card{margin-top:12px;background:var(--mh-bg-ffffff);border:1px solid var(--sp-border);border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.04);}
+.sport-load-card.warning{border-color:var(--mh-border-f6c177);background:var(--mh-bg-fffaf2);}.sport-load-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sport-load-head span{display:block;font-size:10px;color:var(--mh-fg-667085);font-weight:850;}.sport-load-head strong{display:block;margin-top:4px;font-size:17px}.sport-load-head b{font-size:15px}.sport-load-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.sport-load-grid>div{background:var(--mh-bg-f8fafc);border-radius:12px;padding:10px;}.sport-load-grid span{display:block;font-size:10px;color:var(--mh-fg-667085);}.sport-load-grid strong{display:block;margin-top:4px;font-size:13px}.sport-load-card p{margin:10px 0 0;font-size:11px;color:var(--mh-fg-8a4b0f);line-height:1.45;}
+.sport-record-groups{display:grid;gap:12px}.sport-record-group{background:var(--mh-bg-ffffff);border:1px solid var(--sp-border);border-radius:18px;padding:14px;}.sport-record-group-head{display:flex;gap:10px;align-items:center}.sport-record-group-head>span{font-size:25px}.sport-record-group-head strong,.sport-record-group-head small{display:block}.sport-record-group-head small{color:var(--mh-fg-667085);margin-top:3px;font-size:10px;}.sport-record-list{display:grid;gap:7px;margin-top:12px}.sport-record-row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--mh-bg-f8fafc);border-radius:12px;padding:10px;}.sport-record-row strong,.sport-record-row small{display:block}.sport-record-row small{font-size:10px;color:var(--mh-fg-667085);margin-top:2px;}.sport-record-row b{font-size:15px}.sport-empty.compact{padding:14px}
+.sport-day-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.sport-day-option input{position:absolute;opacity:0;pointer-events:none}.sport-day-option span{display:grid;place-items:center;height:38px;border:1px solid var(--mh-border-d0d5dd);border-radius:11px;background:var(--mh-bg-ffffff);font-size:11px;font-weight:800;cursor:pointer;}.sport-day-option input:checked+span{background:#111827;color:#fff;border-color:#111827}
+.sport-multi-exercise-row{display:grid;grid-template-columns:minmax(0,1fr) auto 38px;gap:8px;align-items:end;padding:11px 0;border-bottom:1px solid var(--mh-border-e5e7eb);}.sport-multi-exercise-row:last-child{border-bottom:0}.sport-multi-values{display:grid;grid-template-columns:repeat(4,78px);gap:6px}.sport-multi-values span{display:block;font-size:9px;color:var(--mh-fg-667085);margin-bottom:3px;}.sport-multi-values input{width:100%;padding:9px 7px}.sport-multi-progress-list{display:grid;gap:7px;margin-top:12px}.sport-multi-progress-row{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--mh-bg-f8fafc);border-radius:12px;padding:10px;}.sport-multi-progress-row strong,.sport-multi-progress-row small{display:block}.sport-multi-progress-row small{margin-top:3px;color:var(--mh-fg-667085);font-size:10px;}.sport-multi-progress-row b{font-size:13px}
 .sport-plan-next small::first-letter{text-transform:uppercase}
 @media(max-width:620px){.sport-load-grid{grid-template-columns:1fr}.sport-day-picker{grid-template-columns:repeat(4,minmax(0,1fr))}.sport-multi-exercise-row{grid-template-columns:1fr 38px}.sport-multi-values{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.sport-multi-exercise-row>.field.grow{grid-column:1/2}.sport-multi-exercise-row>.sport-remove-strength-row{grid-column:2/3;grid-row:1}}
 
 
 /* V25 — séance en direct, douleur, records et objectifs par charge */
-.sport-detail-note,.sport-detail-pain{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;display:grid;gap:2px}.sport-detail-note b,.sport-detail-pain b{font-size:11px}.sport-detail-note span,.sport-detail-pain span{font-size:11px;color:#667085}.sport-detail-pain{background:#fff5f5}.sport-record-exercise{border:0}.sport-record-exercise summary{cursor:pointer;list-style:none}.sport-record-exercise summary::-webkit-details-marker{display:none}.sport-record-exercise-detail{display:grid;gap:8px;padding:8px 10px 12px;background:#f8fafc;border-radius:0 0 12px 12px}.sport-record-exercise-detail>div{display:grid;gap:2px}.sport-record-exercise-detail span,.sport-record-exercise-detail small{font-size:10px;color:#667085}.sport-record-history{border-top:1px solid #e4e7ec;padding-top:8px}.sport-record-history b,.sport-record-history span{display:block}.sport-strength-target-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:#f8fafc;border-radius:14px}.sport-strength-target-line strong{font-size:22px}.sport-strength-target-line span{color:#667085}.sport-strength-target-line small{width:100%;color:#667085}.sport-progress-secondary{margin-top:8px;opacity:.55}
+.sport-detail-note,.sport-detail-pain{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--mh-bg-f8fafc);display:grid;gap:2px;}.sport-detail-note b,.sport-detail-pain b{font-size:11px}.sport-detail-note span,.sport-detail-pain span{font-size:11px;color:var(--mh-fg-667085);}.sport-detail-pain{background:var(--mh-bg-fff5f5);}.sport-record-exercise{border:0}.sport-record-exercise summary{cursor:pointer;list-style:none}.sport-record-exercise summary::-webkit-details-marker{display:none}.sport-record-exercise-detail{display:grid;gap:8px;padding:8px 10px 12px;background:var(--mh-bg-f8fafc);border-radius:0 0 12px 12px;}.sport-record-exercise-detail>div{display:grid;gap:2px}.sport-record-exercise-detail span,.sport-record-exercise-detail small{font-size:10px;color:var(--mh-fg-667085);}.sport-record-history{border-top:1px solid var(--mh-border-e4e7ec);padding-top:8px;}.sport-record-history b,.sport-record-history span{display:block}.sport-strength-target-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:var(--mh-bg-f8fafc);border-radius:14px;}.sport-strength-target-line strong{font-size:22px}.sport-strength-target-line span{color:var(--mh-fg-667085);}.sport-strength-target-line small{width:100%;color:var(--mh-fg-667085);}.sport-progress-secondary{margin-top:8px;opacity:.55}
 
 /* V25 final — séance live */
 .sport-new-record{display:inline-flex;align-items:center;margin-left:6px;padding:3px 7px;border-radius:999px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.10);white-space:nowrap}
@@ -736,15 +736,15 @@
    V26 — SPORT UI / MOBILE FIRST
 ========================================= */
 .sport-shell{
-  --sp-ink:#101828;
-  --sp-muted:#667085;
-  --sp-surface:#ffffff;
-  --sp-subtle:#f6f8fb;
-  --sp-line:#e4e7ec;
-  --sp-blue:#2563eb;
-  --sp-blue-soft:#eff6ff;
-  --sp-danger:#b42318;
-  --sp-danger-soft:#fff1f0;
+  --sp-ink:var(--mh-fg-101828);
+  --sp-muted:var(--mh-fg-667085);
+  --sp-surface:var(--mh-bg-ffffff);
+  --sp-subtle:var(--mh-bg-f6f8fb);
+  --sp-line:var(--mh-border-e4e7ec);
+  --sp-blue:var(--mh-fg-2563eb);
+  --sp-blue-soft:var(--mh-bg-eff6ff);
+  --sp-danger:var(--mh-fg-b42318);
+  --sp-danger-soft:var(--mh-bg-fff1f0);
 }
 
 /* Navigation du module */
@@ -760,7 +760,7 @@
 .sport-tab{
   min-height:40px;
   padding:9px 14px;
-  border-color:#dfe3e8;
+  border-color:var(--mh-border-dfe3e8);
   box-shadow:0 2px 8px rgba(16,24,40,.025);
 }
 .sport-tab.active{
@@ -790,7 +790,7 @@
   height:45px;
   border-radius:14px;
   margin-bottom:14px;
-  background:#f2f4f7;
+  background:var(--mh-bg-f2f4f7);
   font-size:23px;
 }
 .sport-action-card strong{font-size:16px;line-height:1.2}
@@ -875,7 +875,7 @@
   padding:14px 15px;
   border:1px solid var(--sp-line);
   border-radius:18px;
-  background:#fff;
+  background:var(--mh-bg-ffffff);
   box-shadow:0 5px 18px rgba(16,24,40,.035);
 }
 .sport-live-toolbar>div{min-width:0}
@@ -888,15 +888,15 @@
   margin-top:14px;
   overflow:hidden;
   border-radius:21px;
-  border-color:#dde2e8;
+  border-color:var(--mh-border-dde2e8);
   box-shadow:0 7px 24px rgba(16,24,40,.05);
 }
 .sport-live-exercise-head{
   display:grid;
   gap:13px;
   padding:15px 15px 13px;
-  background:linear-gradient(180deg,#fff,#fbfcfd);
-  border-bottom:1px solid #edf0f3;
+  background:linear-gradient(180deg,var(--mh-bg-ffffff),var(--mh-bg-fbfcfd));
+  border-bottom:1px solid var(--mh-border-edf0f3);
 }
 .sport-live-exercise-title{
   display:flex;
@@ -927,7 +927,7 @@
   margin-top:5px;
   padding:3px 7px;
   background:var(--sp-blue-soft);
-  color:#1d4ed8;
+  color:var(--mh-fg-1d4ed8);
   font-size:10px;
 }
 .sport-live-exercise-actions{
@@ -950,20 +950,20 @@
 .sport-icon-action{
   width:38px;
   padding:0;
-  border:1px solid #d0d5dd;
-  background:#fff;
-  color:#344054;
+  border:1px solid var(--mh-border-d0d5dd);
+  background:var(--mh-bg-ffffff);
+  color:var(--mh-fg-344054);
 }
 .sport-secondary-action{
   padding:0 11px;
-  border:1px solid #d0d5dd;
-  background:#fff;
-  color:#344054;
+  border:1px solid var(--mh-border-d0d5dd);
+  background:var(--mh-bg-ffffff);
+  color:var(--mh-fg-344054);
 }
 .sport-danger-action{
   padding:0 11px;
-  border:1px solid #fecaca;
-  background:#fff7f7;
+  border:1px solid var(--mh-border-fecaca);
+  background:var(--mh-bg-fff7f7);
   color:var(--sp-danger);
 }
 
@@ -974,15 +974,15 @@
 }
 .sport-load-suggestion{
   padding:11px 12px;
-  background:#eff6ff;
-  border:1px solid #dbeafe;
+  background:var(--mh-bg-eff6ff);
+  border:1px solid var(--mh-border-dbeafe);
 }
-.sport-load-suggestion strong{display:block;color:#1d4ed8;font-size:13px}
-.sport-load-suggestion small{display:block;margin-top:3px;color:#64748b;font-size:10px;line-height:1.35}
+.sport-load-suggestion strong{display:block;color:var(--mh-fg-1d4ed8);font-size:13px;}
+.sport-load-suggestion small{display:block;margin-top:3px;color:var(--mh-fg-64748b);font-size:10px;line-height:1.35;}
 .sport-permanent-note{
   padding:10px 12px;
-  background:#fffbeb;
-  border:1px solid #fef3c7;
+  background:var(--mh-bg-fffbeb);
+  border:1px solid var(--mh-border-fef3c7);
 }
 
 .sport-sets{
@@ -990,7 +990,7 @@
   margin:14px 14px 0;
   padding:10px;
   border-radius:15px;
-  background:#f8fafc;
+  background:var(--mh-bg-f8fafc);
 }
 .sport-set-head,
 .sport-set-row{
@@ -1000,7 +1000,7 @@
 .sport-set-head{
   padding:0 2px 2px;
   font-size:9px;
-  color:#7b8794;
+  color:var(--mh-fg-7b8794);
 }
 .sport-set-row>span{
   display:grid;
@@ -1008,9 +1008,9 @@
   width:28px;
   height:38px;
   border-radius:9px;
-  background:#fff;
-  border:1px solid #e4e7ec;
-  color:#344054;
+  background:var(--mh-bg-ffffff);
+  border:1px solid var(--mh-border-e4e7ec);
+  color:var(--mh-fg-344054);
   font-size:11px;
 }
 .sport-set-row input{
@@ -1018,8 +1018,8 @@
   height:38px;
   padding:6px 5px;
   border-radius:9px;
-  border-color:#d9dee5;
-  background:#fff;
+  border-color:var(--mh-border-d9dee5);
+  background:var(--mh-bg-ffffff);
   text-align:center;
   font-weight:800;
 }
@@ -1028,18 +1028,18 @@
   height:30px;
   border-radius:9px;
   border:0;
-  background:#fff1f0;
-  color:#b42318;
+  background:var(--mh-bg-fff1f0);
+  color:var(--mh-fg-b42318);
   font-size:18px;
 }
 .sport-add-set{
   width:calc(100% - 28px);
   margin:9px 14px 0;
   min-height:39px;
-  border:1px dashed #b8c1ce;
+  border:1px dashed var(--mh-border-b8c1ce);
   border-radius:11px;
-  background:#fff;
-  color:#344054;
+  background:var(--mh-bg-ffffff);
+  color:var(--mh-fg-344054);
   font-weight:850;
 }
 
@@ -1048,8 +1048,8 @@
   gap:10px;
   padding:14px;
   margin-top:12px;
-  border-top:1px solid #edf0f3;
-  background:#fcfcfd;
+  border-top:1px solid var(--mh-border-edf0f3);
+  background:var(--mh-bg-fcfcfd);
 }
 .sport-live-notes{margin:0}
 .sport-live-notes label{
@@ -1057,7 +1057,7 @@
   margin-bottom:6px;
   font-size:11px;
   font-weight:850;
-  color:#344054;
+  color:var(--mh-fg-344054);
 }
 .sport-live-notes textarea{
   min-height:76px;
@@ -1069,22 +1069,22 @@
   align-items:center;
   gap:11px;
   padding:11px 12px;
-  border:1px solid #e4e7ec;
+  border:1px solid var(--mh-border-e4e7ec);
   border-radius:13px;
-  background:#fff;
+  background:var(--mh-bg-ffffff);
 }
 .sport-pain-toggle input{flex:0 0 auto}
 .sport-pain-toggle span{min-width:0}
 .sport-pain-toggle strong,.sport-pain-toggle small{display:block}
-.sport-pain-toggle strong{font-size:12px;color:#344054}
-.sport-pain-toggle small{margin-top:2px;font-size:10px;color:#667085}
-.sport-pain-toggle:has(input:checked){border-color:#fda29b;background:#fff5f5}
+.sport-pain-toggle strong{font-size:12px;color:var(--mh-fg-344054);}
+.sport-pain-toggle small{margin-top:2px;font-size:10px;color:var(--mh-fg-667085);}
+.sport-pain-toggle:has(input:checked){border-color:var(--mh-border-fda29b);background:var(--mh-bg-fff5f5);}
 .sport-pain-details{
   margin:0 14px 14px;
   padding:12px;
-  border:1px solid #fecaca;
+  border:1px solid var(--mh-border-fecaca);
   border-radius:13px;
-  background:#fff7f7;
+  background:var(--mh-bg-fff7f7);
 }
 
 /* Actions de fin toujours accessibles pendant la séance */
@@ -1099,14 +1099,14 @@
   padding:9px;
   border:1px solid rgba(208,213,221,.9);
   border-radius:18px;
-  background:rgba(255,255,255,.94);
+  background:var(--mh-opaque-panel);
   box-shadow:0 10px 30px rgba(16,24,40,.14);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
 }
 .sport-workout-actions .primary-btn,
 .sport-workout-actions .danger-btn{min-height:48px;border-radius:13px;font-size:13px;font-weight:900}
-.sport-workout-actions .danger-btn{background:#fff;border:1px solid #fecaca;color:#b42318}
+.sport-workout-actions .danger-btn{background:var(--mh-bg-ffffff);border:1px solid var(--mh-border-fecaca);color:var(--mh-fg-b42318);}
 
 /* Cartes programmes / objectifs plus respirantes */
 .sport-program-actions,.sport-goal-actions,.sport-goal-program-actions{flex-wrap:wrap}

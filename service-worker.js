@@ -1,9 +1,10 @@
-const CACHE = "myhub-v33-9-ui-core-screens";
+const CACHE = "myhub-v33-9-2-theme-stability";
 
 const ASSETS = [
   "./",
   "./index.html",
   "./css/style.css",
+  "./css/theme.css",
   "./css/dashboard.css",
   "./css/stats.css",
   "./css/stock.css",
@@ -113,7 +114,7 @@ self.addEventListener("fetch", event => {
         return response;
       })
       .catch(() =>
-        caches.match(event.request).then(cached =>
+        caches.match(event.request, { ignoreSearch: true }).then(cached =>
           cached || caches.match("./index.html")
         )
       )

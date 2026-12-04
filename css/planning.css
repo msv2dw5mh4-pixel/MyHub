@@ -4,15 +4,15 @@
 ========================================= */
 
 .planning-shell {
-  --pl-border: #e5e7eb;
-  --pl-soft: #f8fafc;
-  --pl-text: #111827;
-  --pl-muted: #667085;
-  --pl-blue: #2563eb;
-  --pl-green: #15803d;
-  --pl-orange: #b54708;
-  --pl-purple: #7c3aed;
-  --pl-brown: #8b5e3c;
+  --pl-border: var(--mh-border-e5e7eb);
+  --pl-soft: var(--mh-bg-f8fafc);
+  --pl-text: var(--mh-fg-111827);
+  --pl-muted: var(--mh-fg-667085);
+  --pl-blue: var(--mh-fg-2563eb);
+  --pl-green: var(--mh-fg-15803d);
+  --pl-orange: var(--mh-fg-b54708);
+  --pl-purple: var(--mh-fg-7c3aed);
+  --pl-brown: var(--mh-fg-8b5e3c);
 }
 
 .planning-tabs,
@@ -33,7 +33,7 @@
 .planning-tab {
   flex-shrink: 0;
   border: 1px solid var(--pl-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   color: var(--pl-muted);
   padding: 9px 13px;
   border-radius: 999px;
@@ -74,7 +74,7 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--pl-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border-radius: 12px;
   font-size: 20px;
   cursor: pointer;
@@ -132,7 +132,7 @@
   grid-template-columns: 58px 10px 1fr auto;
   gap: 9px;
   align-items: center;
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--pl-border);
   border-radius: 16px;
   padding: 12px;
@@ -189,8 +189,8 @@
 .planning-empty {
   padding: 28px 18px;
   border-radius: 18px;
-  border: 1px dashed #cfd4dc;
-  background: #fff;
+  border: 1px dashed var(--mh-border-cfd4dc);
+  background: var(--mh-bg-ffffff);
   text-align: center;
   color: var(--pl-muted);
 }
@@ -207,7 +207,7 @@
 }
 
 .planning-day-card {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--pl-border);
   border-radius: 16px;
   overflow: hidden;
@@ -223,7 +223,7 @@
 }
 
 .planning-day-head.today {
-  background: #eef4ff;
+  background: var(--mh-bg-eef4ff);
 }
 
 .planning-day-head strong {
@@ -242,7 +242,7 @@
 
 .planning-day-items .planning-item {
   border: 0;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--mh-border-eef2f6);
   border-radius: 0;
   box-shadow: none;
 }
@@ -275,19 +275,19 @@
 .planning-month-day {
   min-height: 74px;
   padding: 7px 5px;
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border-right: 1px solid var(--pl-border);
   border-bottom: 1px solid var(--pl-border);
   cursor: pointer;
 }
 
 .planning-month-day.outside {
-  background: #fafafa;
-  color: #b0b7c3;
+  background: var(--mh-bg-fafafa);
+  color: var(--mh-fg-b0b7c3);
 }
 
 .planning-month-day.today {
-  background: #eef4ff;
+  background: var(--mh-bg-eef4ff);
 }
 
 .planning-month-day.selected {
@@ -341,7 +341,7 @@
 .planning-filter {
   flex-shrink: 0;
   border: 1px solid var(--pl-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   color: var(--pl-muted);
   border-radius: 999px;
   padding: 7px 10px;
@@ -357,7 +357,7 @@
 }
 
 .planning-detail-card {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--pl-border);
   border-radius: 17px;
   padding: 15px;
@@ -373,7 +373,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 9px 0;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--mh-border-eef2f6);
 }
 
 .planning-detail-row:last-child {
@@ -406,5 +406,5 @@
 }
 
 /* V18 — Consolidation Planning */
-.planning-overdue{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:10px 0;padding:12px;border:1px solid #fda29b;background:#fff7f6;border-radius:14px}.planning-overdue strong{font-size:12px;color:#b42318}.planning-overdue span{font-size:10px;color:#667085}.planning-overdue .ghost-btn{grid-column:2;grid-row:1/3}.planning-head-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.planning-task-edit{border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:5px 7px;color:#475467;font-size:9px;font-weight:800;cursor:pointer}
+.planning-overdue{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:10px 0;padding:12px;border:1px solid var(--mh-border-fda29b);background:var(--mh-bg-fff7f6);border-radius:14px;}.planning-overdue strong{font-size:12px;color:var(--mh-fg-b42318);}.planning-overdue span{font-size:10px;color:var(--mh-fg-667085);}.planning-overdue .ghost-btn{grid-column:2;grid-row:1/3}.planning-head-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.planning-task-edit{border:1px solid var(--mh-border-d0d5dd);background:var(--mh-bg-ffffff);border-radius:9px;padding:5px 7px;color:var(--mh-fg-475467);font-size:9px;font-weight:800;cursor:pointer;}
 @media(max-width:520px){.planning-overdue{grid-template-columns:1fr}.planning-overdue .ghost-btn{grid-column:1;grid-row:auto;justify-self:start}.planning-head-actions{width:100%;justify-content:flex-start}}

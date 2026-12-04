@@ -1113,7 +1113,7 @@ html[data-theme="dark"]{
 }
 
 /* Règle globale : aucun champ clair en mode sombre */
-html[data-theme="dark"] input,
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 html[data-theme="dark"] textarea,
 html[data-theme="dark"] select{
   background:var(--field-bg)!important;
@@ -1590,3 +1590,5 @@ html[data-theme="dark"] .dashboard-text-btn{
     min-height:106px!important;
   }
 }
+
+

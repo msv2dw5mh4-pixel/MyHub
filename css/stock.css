@@ -6,10 +6,10 @@
 .stock-shell {
   --stock-primary: #1f6feb;
   --stock-primary-dark: #1557b0;
-  --stock-green: #168b5b;
-  --stock-red: #d64545;
-  --stock-soft: #f8f9fb;
-  --stock-border: #e7e9ed;
+  --stock-green: var(--mh-fg-168b5b);
+  --stock-red: var(--mh-fg-d64545);
+  --stock-soft: var(--mh-bg-f8f9fb);
+  --stock-border: var(--mh-border-e7e9ed);
   --stock-radius: 18px;
 }
 
@@ -39,7 +39,7 @@
   flex-shrink: 0;
   border: 1px solid var(--stock-border);
   background: white;
-  color: #667085;
+  color: var(--mh-fg-667085);
   padding: 9px 13px;
   border-radius: 999px;
   font-size: 13px;
@@ -64,7 +64,7 @@
 
 .stock-head p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 13px;
 }
 
@@ -122,7 +122,7 @@
 .stock-big-stat span,
 .stock-detail-card span {
   display: block;
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
   font-size: 12px;
   margin-bottom: 7px;
 }
@@ -180,7 +180,7 @@
   height: 70px;
   flex: 0 0 70px;
   border-radius: 14px;
-  background: #eceef1;
+  background: var(--mh-bg-eceef1);
 }
 
 .stock-product-image {
@@ -208,7 +208,7 @@
 
 .stock-product-info p {
   margin: 0;
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
   font-size: 12px;
 }
 
@@ -229,18 +229,18 @@
 }
 
 .stock-status-stock {
-  color: #5c626b;
-  background: #eef0f3;
+  color: var(--mh-fg-5c626b);
+  background: var(--mh-bg-eef0f3);
 }
 
 .stock-status-sale {
-  color: #9a5600;
-  background: #fff0d7;
+  color: var(--mh-fg-9a5600);
+  background: var(--mh-bg-fff0d7);
 }
 
 .stock-status-sold {
-  color: #08734a;
-  background: #dff5eb;
+  color: var(--mh-fg-08734a);
+  background: var(--mh-bg-dff5eb);
 }
 
 .stock-search {
@@ -293,7 +293,7 @@
   padding: 13px;
   outline: none;
   font-size: 16px;
-  color: #111827;
+  color: var(--mh-fg-111827);
 }
 
 .stock-field textarea {
@@ -322,7 +322,7 @@
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
   font-weight: 700;
 }
 
@@ -335,7 +335,7 @@
   display: grid;
   place-items: center;
   gap: 5px;
-  border: 2px dashed #d5d8dd;
+  border: 2px dashed var(--mh-border-d5d8dd);
   border-radius: 20px;
   background: white;
   overflow: hidden;
@@ -355,7 +355,7 @@
 }
 
 .stock-photo-preview small {
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
 }
 
 .stock-photo-preview img {
@@ -390,12 +390,12 @@
 
 .stock-secondary {
   background: white;
-  color: #111827;
+  color: var(--mh-fg-111827);
   border: 1px solid var(--stock-border);
 }
 
 .stock-danger {
-  background: #fff0f0;
+  background: var(--mh-bg-fff0f0);
   color: var(--stock-red);
 }
 
@@ -417,9 +417,9 @@
   text-align: center;
   padding: 34px 20px;
   background: white;
-  border: 1px dashed #d0d5dd;
+  border: 1px dashed var(--mh-border-d0d5dd);
   border-radius: var(--stock-radius);
-  color: #667085;
+  color: var(--mh-fg-667085);
 }
 
 .stock-empty .stock-empty-icon {
@@ -428,7 +428,7 @@
 }
 
 .stock-empty h3 {
-  color: #111827;
+  color: var(--mh-fg-111827);
   margin: 0 0 5px;
 }
 
@@ -443,7 +443,7 @@
   height: 280px;
   border-radius: 22px;
   margin-bottom: 18px;
-  background: #e8ebef;
+  background: var(--mh-bg-e8ebef);
 }
 
 .stock-detail-photo {
@@ -466,7 +466,7 @@
 
 .stock-detail-title p {
   margin: 5px 0 8px;
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
 }
 
 .stock-detail-card {
@@ -496,7 +496,7 @@
 
 .stock-detail-section p {
   margin: 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   line-height: 1.5;
   font-size: 13px;
 }
@@ -510,7 +510,7 @@
 }
 
 .stock-detail-row span {
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
 }
 
 .stock-detail-actions {
@@ -539,12 +539,12 @@
 .stock-sale-summary > div {
   padding: 14px;
   border-radius: 14px;
-  background: #f8f9fb;
+  background: var(--mh-bg-f8f9fb);
 }
 
 .stock-sale-summary span {
   display: block;
-  color: #7a7f87;
+  color: var(--mh-fg-7a7f87);
   font-size: 11px;
   margin-bottom: 5px;
 }
@@ -561,7 +561,7 @@
 
 .stock-data-card p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 13px;
 }
 

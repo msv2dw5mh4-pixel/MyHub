@@ -4,12 +4,12 @@
 ========================================= */
 
 .objectives-shell {
-  --ob-accent: #7c3aed;
-  --ob-green: #15803d;
-  --ob-orange: #b54708;
-  --ob-red: #b42318;
-  --ob-border: #e5e7eb;
-  --ob-soft: #f8fafc;
+  --ob-accent: var(--mh-fg-7c3aed);
+  --ob-green: var(--mh-fg-15803d);
+  --ob-orange: var(--mh-fg-b54708);
+  --ob-red: var(--mh-fg-b42318);
+  --ob-border: var(--mh-border-e5e7eb);
+  --ob-soft: var(--mh-bg-f8fafc);
 }
 
 .objectives-tabs {
@@ -25,8 +25,8 @@
 .objectives-tab {
   flex-shrink: 0;
   border: 1px solid var(--ob-border);
-  background: #fff;
-  color: #667085;
+  background: var(--mh-bg-ffffff);
+  color: var(--mh-fg-667085);
   padding: 9px 13px;
   border-radius: 999px;
   font-size: 13px;
@@ -81,7 +81,7 @@
 
 .objectives-section-head p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 13px;
 }
 
@@ -93,7 +93,7 @@
 .objective-card,
 .objective-detail-card,
 .objective-stat-card {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--ob-border);
   border-radius: 18px;
   padding: 15px;
@@ -122,7 +122,7 @@
 
 .objective-card p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -140,23 +140,23 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
-  background: #f4f3ff;
-  color: #6941c6;
+  background: var(--mh-bg-f4f3ff);
+  color: var(--mh-fg-6941c6);
 }
 
 .objective-badge.priority-high {
-  background: #fee4e2;
-  color: #b42318;
+  background: var(--mh-bg-fee4e2);
+  color: var(--mh-fg-b42318);
 }
 
 .objective-badge.priority-medium {
-  background: #fff3e0;
-  color: #b54708;
+  background: var(--mh-bg-fff3e0);
+  color: var(--mh-fg-b54708);
 }
 
 .objective-badge.priority-low {
-  background: #ecfdf3;
-  color: #027a48;
+  background: var(--mh-bg-ecfdf3);
+  color: var(--mh-fg-027a48);
 }
 
 .objective-progress-wrap {
@@ -168,7 +168,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 6px;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 11px;
   font-weight: 750;
 }
@@ -176,7 +176,7 @@
 .objective-progress {
   height: 8px;
   border-radius: 999px;
-  background: #eef2f6;
+  background: var(--mh-bg-eef2f6);
   overflow: hidden;
 }
 
@@ -202,14 +202,14 @@
 .objective-empty {
   text-align: center;
   padding: 30px 18px;
-  border: 1px dashed #cfd4dc;
-  background: #fff;
+  border: 1px dashed var(--mh-border-cfd4dc);
+  background: var(--mh-bg-ffffff);
   border-radius: 18px;
-  color: #667085;
+  color: var(--mh-fg-667085);
 }
 
 .objective-empty h3 {
-  color: #111827;
+  color: var(--mh-fg-111827);
   margin-bottom: 5px;
 }
 
@@ -249,14 +249,14 @@
 }
 
 .objective-metric {
-  background: #f8fafc;
+  background: var(--mh-bg-f8fafc);
   border-radius: 12px;
   padding: 10px;
 }
 
 .objective-metric span {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 10px;
   margin-bottom: 4px;
 }
@@ -276,7 +276,7 @@
   align-items: center;
   padding: 11px;
   border-radius: 13px;
-  background: #f8fafc;
+  background: var(--mh-bg-f8fafc);
 }
 
 .objective-milestone-main {
@@ -291,7 +291,7 @@
 
 .objective-milestone-main small {
   display: block;
-  color: #667085;
+  color: var(--mh-fg-667085);
   margin-top: 3px;
 }
 
@@ -300,14 +300,14 @@
   height: 34px;
   border-radius: 10px;
   border: 1px solid var(--ob-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   cursor: pointer;
   font-weight: 850;
 }
 
 .objective-milestone-toggle.done {
-  background: #dcfae6;
-  border-color: #86efac;
+  background: var(--mh-bg-dcfae6);
+  border-color: var(--mh-border-86efac);
   color: var(--ob-green);
 }
 
@@ -332,7 +332,7 @@
 }
 
 .objective-stat-row span {
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 12px;
 }
 
@@ -351,8 +351,8 @@
 .objective-filter {
   flex-shrink: 0;
   border: 1px solid var(--ob-border);
-  background: #fff;
-  color: #667085;
+  background: var(--mh-bg-ffffff);
+  color: var(--mh-fg-667085);
   border-radius: 999px;
   padding: 8px 12px;
   font-size: 12px;
@@ -369,8 +369,8 @@
 .objective-form-note {
   padding: 11px 12px;
   border-radius: 12px;
-  background: #f8fafc;
-  color: #667085;
+  background: var(--mh-bg-f8fafc);
+  color: var(--mh-fg-667085);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -392,14 +392,14 @@
 ========================================= */
 
 .objective-task-summary {
-  background: linear-gradient(180deg, #ffffff, #fafaff);
+  background: linear-gradient(180deg, var(--mh-bg-ffffff), var(--mh-bg-fafaff));
 }
 
 .objective-task-link-btn {
   flex-shrink: 0;
-  border: 1px solid #d0d5dd;
-  background: #fff;
-  color: #475467;
+  border: 1px solid var(--mh-border-d0d5dd);
+  background: var(--mh-bg-ffffff);
+  color: var(--mh-fg-475467);
   border-radius: 10px;
   padding: 8px 9px;
   font-size: 11px;
@@ -408,9 +408,9 @@
 }
 
 .objective-task-link-btn.linked {
-  background: #ecfdf3;
-  border-color: #86efac;
-  color: #027a48;
+  background: var(--mh-bg-ecfdf3);
+  border-color: var(--mh-border-86efac);
+  color: var(--mh-fg-027a48);
 }
 
 .objective-action-list {
@@ -421,7 +421,7 @@
 
 .objective-action-card {
   border: 1px solid var(--ob-border);
-  background: #f8fafc;
+  background: var(--mh-bg-f8fafc);
   border-radius: 15px;
   padding: 12px;
 }
@@ -441,7 +441,7 @@
 .objective-action-head small {
   display: block;
   margin-top: 4px;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -460,10 +460,10 @@
 
 .objective-action-meta span {
   border-radius: 999px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--mh-bg-ffffff);
+  border: 1px solid var(--mh-border-e5e7eb);
   padding: 4px 7px;
-  color: #667085;
+  color: var(--mh-fg-667085);
   font-size: 10px;
   font-weight: 750;
 }
@@ -489,10 +489,10 @@
   min-height: 38px;
   display: grid;
   place-items: center;
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--mh-border-d0d5dd);
   border-radius: 10px;
-  background: #fff;
-  color: #667085;
+  background: var(--mh-bg-ffffff);
+  color: var(--mh-fg-667085);
   font-size: 10px;
   font-weight: 800;
 }

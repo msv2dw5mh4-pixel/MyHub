@@ -1,0 +1,314 @@
+/* V33.9.2 — palette des modules */
+:root{
+--mh-bg-d1e9ff:#d1e9ff;
+--mh-bg-dcfae6:#dcfae6;
+--mh-bg-dff5eb:#dff5eb;
+--mh-bg-e0f2fe:#e0f2fe;
+--mh-bg-e8ebef:#e8ebef;
+--mh-bg-e8f3ff:#e8f3ff;
+--mh-bg-e8f7ed:#e8f7ed;
+--mh-bg-eaf2ff:#eaf2ff;
+--mh-bg-eceef1:#eceef1;
+--mh-bg-ecfdf3:#ecfdf3;
+--mh-bg-edf2f7:#edf2f7;
+--mh-bg-eef0f3:#eef0f3;
+--mh-bg-eef2f6:#eef2f6;
+--mh-bg-eef4ff:#eef4ff;
+--mh-bg-eefbf3:#eefbf3;
+--mh-bg-eff6ff:#eff6ff;
+--mh-bg-f0fdf4:#f0fdf4;
+--mh-bg-f2f4f7:#f2f4f7;
+--mh-bg-f4f3ff:#f4f3ff;
+--mh-bg-f4f4f4:#f4f4f4;
+--mh-bg-f6f8fb:#f6f8fb;
+--mh-bg-f7fbff:#f7fbff;
+--mh-bg-f8f9fb:#f8f9fb;
+--mh-bg-f8fafc:#f8fafc;
+--mh-bg-f8fbff:#f8fbff;
+--mh-bg-fafafa:#fafafa;
+--mh-bg-fafaff:#fafaff;
+--mh-bg-fbfcfd:#fbfcfd;
+--mh-bg-fcfcfd:#fcfcfd;
+--mh-bg-fee4e2:#fee4e2;
+--mh-bg-fff0d7:#fff0d7;
+--mh-bg-fff0f0:#fff0f0;
+--mh-bg-fff1e5:#fff1e5;
+--mh-bg-fff1f0:#fff1f0;
+--mh-bg-fff3e0:#fff3e0;
+--mh-bg-fff5f5:#fff5f5;
+--mh-bg-fff7f6:#fff7f6;
+--mh-bg-fff7f7:#fff7f7;
+--mh-bg-fff8eb:#fff8eb;
+--mh-bg-fff9f8:#fff9f8;
+--mh-bg-fffaf1:#fffaf1;
+--mh-bg-fffaf2:#fffaf2;
+--mh-bg-fffbeb:#fffbeb;
+--mh-bg-ffffff:#ffffff;
+--mh-border-86efac:#86efac;
+--mh-border-b8c1ce:#b8c1ce;
+--mh-border-c9e9d4:#c9e9d4;
+--mh-border-cbd5e1:#cbd5e1;
+--mh-border-cfd4dc:#cfd4dc;
+--mh-border-d0d5dd:#d0d5dd;
+--mh-border-d5d8dd:#d5d8dd;
+--mh-border-d9dee5:#d9dee5;
+--mh-border-dbe5f0:#dbe5f0;
+--mh-border-dbeafe:#dbeafe;
+--mh-border-dde2e8:#dde2e8;
+--mh-border-dfe3e8:#dfe3e8;
+--mh-border-dfeee5:#dfeee5;
+--mh-border-e2e7ef:#e2e7ef;
+--mh-border-e4e7ec:#e4e7ec;
+--mh-border-e5e7eb:#e5e7eb;
+--mh-border-e7e9ed:#e7e9ed;
+--mh-border-edf0f3:#edf0f3;
+--mh-border-edf1f5:#edf1f5;
+--mh-border-eef0f3:#eef0f3;
+--mh-border-eef2f6:#eef2f6;
+--mh-border-f1d4b5:#f1d4b5;
+--mh-border-f4b942:#f4b942;
+--mh-border-f6c177:#f6c177;
+--mh-border-fca5a5:#fca5a5;
+--mh-border-fda29b:#fda29b;
+--mh-border-fecaca:#fecaca;
+--mh-border-fedf89:#fedf89;
+--mh-border-fef3c7:#fef3c7;
+--mh-fg-027a48:#027a48;
+--mh-fg-0369a1:#0369a1;
+--mh-fg-08734a:#08734a;
+--mh-fg-101828:#101828;
+--mh-fg-111827:#111827;
+--mh-fg-1570ef:#1570ef;
+--mh-fg-15803d:#15803d;
+--mh-fg-166534:#166534;
+--mh-fg-168b5b:#168b5b;
+--mh-fg-175cd3:#175cd3;
+--mh-fg-17743a:#17743a;
+--mh-fg-1d4ed8:#1d4ed8;
+--mh-fg-1d5fba:#1d5fba;
+--mh-fg-20723d:#20723d;
+--mh-fg-245aa4:#245aa4;
+--mh-fg-2563eb:#2563eb;
+--mh-fg-267440:#267440;
+--mh-fg-344054:#344054;
+--mh-fg-475467:#475467;
+--mh-fg-566173:#566173;
+--mh-fg-5c626b:#5c626b;
+--mh-fg-64748b:#64748b;
+--mh-fg-667085:#667085;
+--mh-fg-6941c6:#6941c6;
+--mh-fg-7a7f87:#7a7f87;
+--mh-fg-7b8794:#7b8794;
+--mh-fg-7c3aed:#7c3aed;
+--mh-fg-888888:#888888;
+--mh-fg-8a4b08:#8a4b08;
+--mh-fg-8a4b0f:#8a4b0f;
+--mh-fg-8b5e3c:#8b5e3c;
+--mh-fg-8f6210:#8f6210;
+--mh-fg-98a2b3:#98a2b3;
+--mh-fg-9a5600:#9a5600;
+--mh-fg-a64e00:#a64e00;
+--mh-fg-aaaaaa:#aaaaaa;
+--mh-fg-adb5c6:#adb5c6;
+--mh-fg-ae3d2f:#ae3d2f;
+--mh-fg-b0b7c3:#b0b7c3;
+--mh-fg-b42318:#b42318;
+--mh-fg-b54708:#b54708;
+--mh-fg-b7791f:#b7791f;
+--mh-fg-b84a4a:#b84a4a;
+--mh-fg-bb3333:#bb3333;
+--mh-fg-d64545:#d64545;
+--mh-fg-f3b21b:#f3b21b;
+--mh-opaque-panel:rgba(255,255,255,.94);
+}
+html[data-theme="dark"]{
+--mh-bg-d1e9ff:#172b43;
+--mh-bg-dcfae6:#142c26;
+--mh-bg-dff5eb:#1b2432;
+--mh-bg-e0f2fe:#172b43;
+--mh-bg-e8ebef:#1b2432;
+--mh-bg-e8f3ff:#1b2432;
+--mh-bg-e8f7ed:#1b2432;
+--mh-bg-eaf2ff:#1b2432;
+--mh-bg-eceef1:#1b2432;
+--mh-bg-ecfdf3:#111722;
+--mh-bg-edf2f7:#1b2432;
+--mh-bg-eef0f3:#1b2432;
+--mh-bg-eef2f6:#1b2432;
+--mh-bg-eef4ff:#1b2432;
+--mh-bg-eefbf3:#111722;
+--mh-bg-eff6ff:#1b2432;
+--mh-bg-f0fdf4:#111722;
+--mh-bg-f2f4f7:#1b2432;
+--mh-bg-f4f3ff:#1b2432;
+--mh-bg-f4f4f4:#1b2432;
+--mh-bg-f6f8fb:#111722;
+--mh-bg-f7fbff:#111722;
+--mh-bg-f8f9fb:#111722;
+--mh-bg-f8fafc:#111722;
+--mh-bg-f8fbff:#111722;
+--mh-bg-fafafa:#111722;
+--mh-bg-fafaff:#111722;
+--mh-bg-fbfcfd:#111722;
+--mh-bg-fcfcfd:#111722;
+--mh-bg-fee4e2:#30202a;
+--mh-bg-fff0d7:#35291c;
+--mh-bg-fff0f0:#1b2432;
+--mh-bg-fff1e5:#30202a;
+--mh-bg-fff1f0:#1b2432;
+--mh-bg-fff3e0:#30202a;
+--mh-bg-fff5f5:#1b2432;
+--mh-bg-fff7f6:#111722;
+--mh-bg-fff7f7:#111722;
+--mh-bg-fff8eb:#111722;
+--mh-bg-fff9f8:#111722;
+--mh-bg-fffaf1:#111722;
+--mh-bg-fffaf2:#111722;
+--mh-bg-fffbeb:#111722;
+--mh-bg-ffffff:#111722;
+--mh-border-86efac:#344154;
+--mh-border-b8c1ce:#344154;
+--mh-border-c9e9d4:#344154;
+--mh-border-cbd5e1:#344154;
+--mh-border-cfd4dc:#344154;
+--mh-border-d0d5dd:#344154;
+--mh-border-d5d8dd:#344154;
+--mh-border-d9dee5:#344154;
+--mh-border-dbe5f0:#344154;
+--mh-border-dbeafe:#344154;
+--mh-border-dde2e8:#344154;
+--mh-border-dfe3e8:#344154;
+--mh-border-dfeee5:#344154;
+--mh-border-e2e7ef:#344154;
+--mh-border-e4e7ec:#344154;
+--mh-border-e5e7eb:#344154;
+--mh-border-e7e9ed:#344154;
+--mh-border-edf0f3:#344154;
+--mh-border-edf1f5:#344154;
+--mh-border-eef0f3:#344154;
+--mh-border-eef2f6:#344154;
+--mh-border-f1d4b5:#344154;
+--mh-border-f4b942:#344154;
+--mh-border-f6c177:#344154;
+--mh-border-fca5a5:#344154;
+--mh-border-fda29b:#344154;
+--mh-border-fecaca:#344154;
+--mh-border-fedf89:#344154;
+--mh-border-fef3c7:#344154;
+--mh-fg-027a48:#86efac;
+--mh-fg-0369a1:#93c5fd;
+--mh-fg-08734a:#86efac;
+--mh-fg-101828:#f1f5f9;
+--mh-fg-111827:#f1f5f9;
+--mh-fg-1570ef:#93c5fd;
+--mh-fg-15803d:#86efac;
+--mh-fg-166534:#86efac;
+--mh-fg-168b5b:#86efac;
+--mh-fg-175cd3:#93c5fd;
+--mh-fg-17743a:#86efac;
+--mh-fg-1d4ed8:#93c5fd;
+--mh-fg-1d5fba:#93c5fd;
+--mh-fg-20723d:#86efac;
+--mh-fg-245aa4:#93c5fd;
+--mh-fg-2563eb:#93c5fd;
+--mh-fg-267440:#86efac;
+--mh-fg-344054:#f1f5f9;
+--mh-fg-475467:#b6c1d2;
+--mh-fg-566173:#b6c1d2;
+--mh-fg-5c626b:#b6c1d2;
+--mh-fg-64748b:#b6c1d2;
+--mh-fg-667085:#b6c1d2;
+--mh-fg-6941c6:#fda4af;
+--mh-fg-7a7f87:#b6c1d2;
+--mh-fg-7b8794:#b6c1d2;
+--mh-fg-7c3aed:#fda4af;
+--mh-fg-888888:#b6c1d2;
+--mh-fg-8a4b08:#fbbf77;
+--mh-fg-8a4b0f:#fbbf77;
+--mh-fg-8b5e3c:#fbbf77;
+--mh-fg-8f6210:#fbbf77;
+--mh-fg-98a2b3:#b6c1d2;
+--mh-fg-9a5600:#fbbf77;
+--mh-fg-a64e00:#fbbf77;
+--mh-fg-aaaaaa:#b6c1d2;
+--mh-fg-adb5c6:#b6c1d2;
+--mh-fg-ae3d2f:#fda4af;
+--mh-fg-b0b7c3:#b6c1d2;
+--mh-fg-b42318:#fda4af;
+--mh-fg-b54708:#fbbf77;
+--mh-fg-b7791f:#fbbf77;
+--mh-fg-b84a4a:#fda4af;
+--mh-fg-bb3333:#fda4af;
+--mh-fg-d64545:#fda4af;
+--mh-fg-f3b21b:#fbbf77;
+--mh-opaque-panel:rgba(17,23,34,.97);
+}
+/* Shared semantic colors and targeted fixes. Loaded last. */
+:root,html[data-theme="light"]{--accent:#08758c;--accent-2:#075985;--accent-soft:#e0f2fe;--mh-on-accent:#fff;--mh-ok-bg:#dcfce7;--mh-ok:#166534;--mh-warn-bg:#fef3c7;--mh-warn:#92400e;--mh-danger-bg:#fee4e2;--mh-danger:#991b1b;--mh-info-bg:#e0f2fe;--mh-info:#075985;--mh-nav-size:80px}
+html[data-theme="dark"]{--accent:#22d3ee;--accent-2:#0ea5e9;--accent-soft:rgba(34,211,238,.15);--mh-on-accent:#071722;--surface:#111722;--surface-soft:#1a2331;--surface-raised:#1c2635;--text:#f8fafc;--muted:#aab6c8;--border:#344154;--mh-ok-bg:#14352b;--mh-ok:#86efac;--mh-warn-bg:#362a17;--mh-warn:#fcd38b;--mh-danger-bg:#39212b;--mh-danger:#fda4af;--mh-info-bg:#173146;--mh-info:#a5e5fa}
+html[data-theme="dark"][data-route="people"]{--accent:#f9a8d4;--accent-2:#f472b6;--accent-soft:rgba(244,114,182,.15)}
+html[data-theme="dark"][data-route="living"]{--accent:#6ee7b7;--accent-2:#34d399;--accent-soft:rgba(52,211,153,.15)}
+html[data-theme="dark"][data-route="stats"]{--accent:#22d3ee;--accent-2:#38bdf8;--accent-soft:rgba(34,211,238,.15)}
+html[data-theme="dark"][data-route="settings"]{--accent:#fbbf24;--accent-2:#fb923c;--accent-soft:rgba(251,191,36,.15)}
+html[data-theme] .topbar .eyebrow{color:var(--accent)!important}
+html[data-theme] .topbar{background:var(--app-bg)!important}
+button{color:var(--text);-webkit-tap-highlight-color:transparent}
+html[data-theme] .primary-btn,html[data-theme] #quick-add{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--mh-on-accent)!important;box-shadow:none!important}
+html[data-theme] .nav-item:not(.nav-add){color:var(--muted)!important}
+html[data-theme] .nav-item.active:not(.nav-add){color:var(--accent)!important;background:var(--accent-soft)!important}
+html[data-theme] .nav-item.active:not(.nav-add)::before{background:var(--accent)!important}
+html[data-theme] .field{min-width:0}
+html[data-theme] .row>.field{min-width:0;flex:1 1 0}
+html[data-theme] .field input:not([type="checkbox"]):not([type="radio"]),html[data-theme] .field select,html[data-theme] .field textarea{min-width:0;max-width:100%;width:100%;box-sizing:border-box;font-size:16px}
+html[data-theme] input[type="date"]{min-width:0;max-width:100%;-webkit-min-logical-width:0}
+html[data-theme] input[type="checkbox"],html[data-theme] input[type="radio"]{accent-color:var(--accent);flex-shrink:0}
+html[data-theme] .checkbox:checked{background:var(--accent)!important;border-color:var(--accent)!important}
+html[data-theme] .checkbox:checked::after{color:var(--mh-on-accent)!important}
+html[data-theme] .section-head>div:first-child{min-width:0}
+html[data-theme] .section-head>button{flex-shrink:0;max-width:52%;white-space:normal}
+html[data-theme] .settings-version-card,html[data-theme] .settings-update-box{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+html[data-theme] .settings-release{border-color:var(--border)}
+html[data-theme] .settings-release p,html[data-theme] .settings-release>span,html[data-theme] .settings-update-line span,html[data-theme] .settings-version-eyebrow{color:var(--muted)!important}
+html[data-theme] .settings-update-line strong,html[data-theme] .settings-release>strong{color:var(--text)!important}
+html[data-theme] .settings-version-badge{background:var(--mh-info-bg)!important;color:var(--mh-info)!important;border-color:transparent!important}
+html[data-theme] .settings-version-card .ghost-btn{background:var(--surface-soft)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+html[data-theme] .settings-update-status.current{background:var(--mh-ok-bg)!important;color:var(--mh-ok)!important}
+html[data-theme] .settings-update-status.available{background:var(--mh-warn-bg)!important;color:var(--mh-warn)!important}
+html[data-theme] .settings-update-status.checking,html[data-theme] .settings-update-status.offline,html[data-theme] .settings-update-status.installing{background:var(--mh-info-bg)!important;color:var(--mh-info)!important}
+.theme-preview.dark i:first-child{background:linear-gradient(145deg,#155e75,#17234a)}
+.theme-preview.light i:first-child{background:linear-gradient(145deg,#cffafe,#e0f2fe)}
+.theme-preview.auto i{background:rgba(14,165,233,.5)}
+html[data-theme] :is(.sport-tab,.tracker-tab,.people-tab,.living-tab,.stats-tab,.stats-view-tab,.task-primary-tabs button,.task-linked-filters button,.task-folder-chip){background:var(--surface)!important;color:var(--muted)!important;border-color:var(--border)!important}
+html[data-theme] :is(.sport-tab,.tracker-tab,.people-tab,.living-tab,.stats-tab,.stats-view-tab,.task-primary-tabs button,.task-linked-filters button,.task-folder-chip).active{background:var(--accent)!important;color:var(--mh-on-accent)!important;border-color:var(--accent)!important}
+html[data-theme] .stats-view-tabs{background:var(--surface-soft);border:1px solid var(--border)}
+html[data-theme] .people-group-checks label{background:var(--surface-soft);color:var(--text);min-height:36px}
+html[data-theme] .people-group-checks input{appearance:auto;-webkit-appearance:checkbox;width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:0!important}
+html[data-theme] :is(.people-group-members button,.people-chip,.people-row-groups em){color:var(--text)!important;background:var(--surface-soft)}
+html[data-theme] .people-hero{background:linear-gradient(145deg,#253047,#253343);color:#fff}
+html[data-theme] .living-hero{background:var(--surface);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .living-care-row.due{background:var(--mh-danger-bg);border-color:#704050}
+html[data-theme] .stats-delta.good{background:var(--mh-ok-bg);color:var(--mh-ok)}
+html[data-theme] .stats-delta.bad{background:var(--mh-danger-bg);color:var(--mh-danger)}
+html[data-theme="dark"] .stats-bar i{background:var(--accent)}
+html[data-theme] .sport-load-suggestion{background:var(--mh-info-bg);border-color:var(--border)}
+html[data-theme] .sport-load-suggestion strong,html[data-theme] .sport-target{color:var(--mh-info)}
+html[data-theme] .sport-target{background:var(--mh-info-bg)}
+html[data-theme] .sport-permanent-note{background:var(--mh-warn-bg);border-color:var(--border);color:var(--mh-warn)}
+html[data-theme] .sport-workout-actions{bottom:calc(var(--mh-nav-size) + env(safe-area-inset-bottom) + 8px);background:var(--surface)!important;border-color:var(--border);box-shadow:0 6px 24px rgba(0,0,0,.17)}
+html[data-theme] :is(.sport-workout-actions .danger-btn,.sport-danger-action,.sport-remove-set){background:var(--mh-danger-bg);color:var(--mh-danger);border-color:var(--border)}
+html[data-theme] :is(.sport-live-toolbar,.sport-workout-exercise,.sport-live-exercise-head,.sport-exercise-feedback){background:var(--surface);color:var(--text);border-color:var(--border)}
+html[data-theme] :is(.sport-sets,.sport-set-row>span){background:var(--surface-soft);color:var(--text);border-color:var(--border)}
+html[data-theme] .sport-set-head{color:var(--muted)}
+html[data-theme] :is(.sport-icon-action,.sport-secondary-action,.sport-add-set){background:var(--surface-soft);color:var(--text);border-color:var(--border)}
+html[data-theme] .sport-live-exercise-title h3{white-space:normal;overflow-wrap:anywhere}
+html[data-theme] .sport-live-toolbar{flex-wrap:wrap}
+html[data-theme] .sport-live-toolbar>div{flex:1 1 145px}
+html[data-theme] .sport-live-toolbar .primary-btn{flex:1 1 auto;white-space:normal}
+html[data-theme="dark"] .sport-action-card span{background:var(--surface-soft)}
+html[data-theme] .view{padding-bottom:calc(var(--mh-nav-size) + env(safe-area-inset-bottom) + 32px)}
+@media(max-width:430px){.people-section-head{flex-wrap:wrap}.people-section-head>div{flex:1 1 190px}.people-section-head>button{max-width:100%}.sport-workout-actions .primary-btn,.sport-workout-actions .danger-btn{padding:10px 8px}.sport-set-row input{font-size:16px}}
+/* Contrastes complémentaires détectés sur les composants de test. */
+html[data-theme="light"]{--muted:#596579;--danger:#b42318}
+html[data-theme] .task-mini-btn{background:var(--surface-soft);color:var(--text);border-color:var(--border)}
+html[data-theme] .task-mini-btn.danger{background:var(--mh-danger-bg);color:var(--mh-danger);border-color:var(--border)}
+html[data-theme] .sport-load-suggestion small{color:var(--mh-info)}

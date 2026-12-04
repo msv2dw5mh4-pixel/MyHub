@@ -1,3 +1,7 @@
+# MyHub V33.9.2 — Stabilisation des thèmes
+
+Correction des feuilles de style et palette commune chargée en dernier. Aucun changement de schéma IndexedDB.
+
 # MyHub V33.9 — Tâches, Dashboard et Modules
 
 Cette version termine l’harmonisation des trois écrans centraux autour du langage visuel sombre, multicolore et sans violet dominant.

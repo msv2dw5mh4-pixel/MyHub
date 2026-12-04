@@ -4,12 +4,12 @@
 ========================================= */
 
 .stats-shell {
-  --st-border: #e5e7eb;
-  --st-muted: #667085;
-  --st-soft: #f8fafc;
-  --st-green: #15803d;
-  --st-red: #b42318;
-  --st-blue: #2563eb;
+  --st-border: var(--mh-border-e5e7eb);
+  --st-muted: var(--mh-fg-667085);
+  --st-soft: var(--mh-bg-f8fafc);
+  --st-green: var(--mh-fg-15803d);
+  --st-red: var(--mh-fg-b42318);
+  --st-blue: var(--mh-fg-2563eb);
 }
 
 .stats-tabs {
@@ -25,7 +25,7 @@
 .stats-tab {
   flex-shrink: 0;
   border: 1px solid var(--st-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   color: var(--st-muted);
   border-radius: 999px;
   padding: 9px 13px;
@@ -51,7 +51,7 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--st-border);
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border-radius: 12px;
   cursor: pointer;
   font-size: 20px;
@@ -125,7 +125,7 @@
 }
 
 .stats-card {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--st-border);
   border-radius: 17px;
   padding: 14px;
@@ -159,17 +159,17 @@
   padding: 4px 7px;
   font-size: 10px;
   font-weight: 850;
-  background: #eef2f6;
-  color: #475467;
+  background: var(--mh-bg-eef2f6);
+  color: var(--mh-fg-475467);
 }
 
 .stats-delta.good {
-  background: #dcfae6;
+  background: var(--mh-bg-dcfae6);
   color: var(--st-green);
 }
 
 .stats-delta.bad {
-  background: #fee4e2;
+  background: var(--mh-bg-fee4e2);
   color: var(--st-red);
 }
 
@@ -179,7 +179,7 @@
 }
 
 .stats-bar-row {
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--st-border);
   border-radius: 16px;
   padding: 12px;
@@ -199,7 +199,7 @@
 
 .stats-bar {
   height: 8px;
-  background: #eef2f6;
+  background: var(--mh-bg-eef2f6);
   border-radius: 999px;
   overflow: hidden;
   margin-top: 8px;
@@ -222,7 +222,7 @@
   grid-template-columns: 1fr auto auto;
   gap: 10px;
   align-items: center;
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   border: 1px solid var(--st-border);
   border-radius: 15px;
   padding: 12px;
@@ -244,9 +244,9 @@
 .stats-empty {
   text-align: center;
   padding: 28px 16px;
-  border: 1px dashed #cfd4dc;
+  border: 1px dashed var(--mh-border-cfd4dc);
   border-radius: 17px;
-  background: #fff;
+  background: var(--mh-bg-ffffff);
   color: var(--st-muted);
 }
 
@@ -271,7 +271,7 @@
   padding: 18px;
   border: 1px solid var(--st-border);
   border-radius: 17px;
-  background: #fff;
+  background: var(--mh-bg-ffffff);
 }
 .stats-loading-card strong,
 .stats-loading-card small,
@@ -290,4 +290,4 @@
 
 
 /* V25 — Stats > Records */
-.stats-view-tabs{display:flex;gap:7px;margin-bottom:10px;padding:4px;background:#eef2f6;border-radius:14px}.stats-view-tab{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 12px;font-weight:800;color:#667085}.stats-view-tab.active{background:#fff;color:#101828;box-shadow:0 2px 8px rgba(16,24,40,.08)}.stats-records-hero{background:#101828;color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;display:grid;gap:4px}.stats-records-hero span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#cbd5e1}.stats-records-hero strong{font-size:22px}.stats-records-hero small{color:#cbd5e1}.stats-record-sport{background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:14px;margin-bottom:12px}.stats-record-list{display:grid;gap:8px}.stats-record-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8fafc;border-radius:12px;padding:11px}.stats-record-row strong,.stats-record-row small{display:block}.stats-record-row small{margin-top:2px;color:#667085;font-size:10px}.stats-record-row b{text-align:right}.stats-record-exercise{border:0}.stats-record-exercise summary{cursor:pointer;list-style:none}.stats-record-exercise summary::-webkit-details-marker{display:none}.stats-record-detail{padding:10px 12px;background:#f8fafc;border-radius:0 0 12px 12px;display:grid;gap:9px}.stats-record-detail>div{display:grid;gap:2px}.stats-record-detail span,.stats-record-detail small{font-size:10px;color:#667085}.stats-record-history{border-top:1px solid #e4e7ec;padding-top:8px}.stats-record-history b,.stats-record-history span{display:block}.stats-empty-record{padding:14px;border-radius:12px;background:#f8fafc;color:#667085;font-size:12px}
+.stats-view-tabs{display:flex;gap:7px;margin-bottom:10px;padding:4px;background:var(--mh-bg-eef2f6);border-radius:14px;}.stats-view-tab{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 12px;font-weight:800;color:var(--mh-fg-667085);}.stats-view-tab.active{background:var(--mh-bg-ffffff);color:var(--mh-fg-101828);box-shadow:0 2px 8px rgba(16,24,40,.08);}.stats-records-hero{background:#101828;color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;display:grid;gap:4px}.stats-records-hero span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#cbd5e1}.stats-records-hero strong{font-size:22px}.stats-records-hero small{color:#cbd5e1}.stats-record-sport{background:var(--mh-bg-ffffff);border:1px solid var(--mh-border-e4e7ec);border-radius:18px;padding:14px;margin-bottom:12px;}.stats-record-list{display:grid;gap:8px}.stats-record-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--mh-bg-f8fafc);border-radius:12px;padding:11px;}.stats-record-row strong,.stats-record-row small{display:block}.stats-record-row small{margin-top:2px;color:var(--mh-fg-667085);font-size:10px;}.stats-record-row b{text-align:right}.stats-record-exercise{border:0}.stats-record-exercise summary{cursor:pointer;list-style:none}.stats-record-exercise summary::-webkit-details-marker{display:none}.stats-record-detail{padding:10px 12px;background:var(--mh-bg-f8fafc);border-radius:0 0 12px 12px;display:grid;gap:9px;}.stats-record-detail>div{display:grid;gap:2px}.stats-record-detail span,.stats-record-detail small{font-size:10px;color:var(--mh-fg-667085);}.stats-record-history{border-top:1px solid var(--mh-border-e4e7ec);padding-top:8px;}.stats-record-history b,.stats-record-history span{display:block}.stats-empty-record{padding:14px;border-radius:12px;background:var(--mh-bg-f8fafc);color:var(--mh-fg-667085);font-size:12px;}
