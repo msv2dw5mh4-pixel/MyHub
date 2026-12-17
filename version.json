@@ -1,6 +1,6 @@
 {
-  "version": "V33.9.2",
-  "date": "4 décembre 2026",
-  "title": "Stabilisation des thèmes clair et sombre",
-  "summary": "Correction des contrastes dans les feuilles de style métier, les réglages et la séance Sport."
+  "version": "V33.9.3",
+  "date": "17 décembre 2026",
+  "title": "Sport — Remplacement des exercices en séance",
+  "summary": "L’exercice remplacé conserve sa position dans la séance en cours."
 }

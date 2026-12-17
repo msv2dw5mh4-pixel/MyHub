@@ -1,3 +1,7 @@
+# MyHub V33.9.3 — Sport : remplacement à la même position
+
+Pendant une séance de musculation, le nouvel exercice remplace l’ancien à son emplacement exact, sans déplacer les autres exercices. Un ajout simple continue de s’insérer à la fin. Une confirmation protège les séries et notes déjà renseignées sur l’exercice à remplacer. Le programme d’origine et les autres données ne sont pas modifiés. Le design V33.9.2 et le schéma IndexedDB sont conservés.
+
 # MyHub V33.9.2 — Stabilisation des thèmes
 
 Correction des feuilles de style et palette commune chargée en dernier. Aucun changement de schéma IndexedDB.

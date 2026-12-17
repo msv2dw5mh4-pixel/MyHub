@@ -1,4 +1,4 @@
-const CACHE = "myhub-v33-9-2-theme-stability";
+const CACHE = "myhub-v33-9-3-sport-replace-order";
 
 const ASSETS = [
   "./",

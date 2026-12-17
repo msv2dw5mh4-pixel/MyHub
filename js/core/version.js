@@ -1,14 +1,14 @@
-export const APP_VERSION = "V33.9.2";
+export const APP_VERSION = "V33.9.3";
 export const RELEASE_INFO = {
-  "version": "V33.9.2",
-  "date": "4 décembre 2026",
-  "title": "Stabilisation des thèmes clair et sombre",
-  "summary": "Correction des contrastes dans les feuilles de style métier, les réglages et la séance Sport.",
+  "version": "V33.9.3",
+  "date": "17 décembre 2026",
+  "title": "Sport — Remplacement des exercices en séance",
+  "summary": "L’exercice remplacé conserve sa position dans la séance en cours.",
   "details": [
-    "Palette adaptée aux thèmes clair et sombre.",
-    "Réglages : version, mise à jour et boutons lisibles.",
-    "Sport : séance en cours, séries, charges et actions de fin.",
-    "Personnes, Aquariums & Plantes et Stats : cartes, groupes, formulaires, onglets et records.",
-    "Aucune modification de la structure IndexedDB."
+    "Le nouvel exercice prend exactement la place de celui qu’il remplace.",
+    "L’ordre et les séries des autres exercices restent inchangés.",
+    "Confirmation avant de remplacer un exercice déjà renseigné.",
+    "Le programme d’origine et les thèmes validés sont inchangés.",
+    "Aucune modification du schéma IndexedDB."
   ]
 };

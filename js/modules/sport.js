@@ -1059,16 +1059,31 @@ async function showWorkoutExercisePicker(session, mode = "add", replaceId = null
     }
 
     const fresh = await getOne("sportSessions", session.id);
-    let items = [...(fresh.workoutExercises || [])];
-    if (mode === "replace") {
-      const old = items.find(row => row.id === replaceId);
-      const oldSets = (await getAll("sportSets")).filter(set => set.sessionId === session.id && set.exerciseId === replaceId);
-      for (const set of oldSets) await deleteOne("sportSets", set.id);
-      items = items.filter(row => row.id !== replaceId);
-      item.replacedExerciseName = old?.name || "";
+    if (!fresh || fresh.status !== "in_progress") {
+      return alert("Cette séance n'est plus en cours.");
     }
-    if (items.some(row => row.id === item.id)) item.id = uid("session_exercise");
-    items.push(item);
+    const items = [...(fresh.workoutExercises || [])];
+    const replaceIndex = mode === "replace" ? items.findIndex(row => row.id === replaceId) : -1;
+    if (mode === "replace" && replaceIndex < 0) {
+      return alert("Cet exercice n'est plus dans la séance.");
+    }
+    // Ignore uniquement l'exercice remplacé lors du contrôle des doublons d'identifiant.
+    if (items.some((row, index) => index !== replaceIndex && row.id === item.id)) {
+      item.id = uid("session_exercise");
+    }
+    if (mode === "replace") {
+      const old = items[replaceIndex];
+      const oldSets = (await getAll("sportSets")).filter(set => set.sessionId === session.id && set.exerciseId === replaceId);
+      const hasRecordedData = oldSets.some(set => Number(set.reps || 0) > 0 || set.rpe != null || (set.updatedAt && set.weight !== set.suggestedWeight)) ||
+        old.sessionNote || old.pain || old.painArea || old.painIntensity != null || old.painNote;
+      if (hasRecordedData && !confirm("Les séries et notes déjà renseignées pour cet exercice seront remplacées. Continuer ?")) return;
+      for (const set of oldSets) await deleteOne("sportSets", set.id);
+      item.replacedExerciseName = old.name || "";
+      // Remplace au même index : l'ordre des autres exercices ne change pas.
+      items[replaceIndex] = item;
+    } else {
+      items.push(item);
+    }
     await putOne("sportSessions", { ...fresh, workoutExercises: items, updatedAt: new Date().toISOString() });
     await addSetsForWorkoutExercise(session, item, data);
     closeModal();
