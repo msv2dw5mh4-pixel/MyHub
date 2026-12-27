@@ -1,4 +1,4 @@
-const CACHE = "myhub-v35-1-minimal";
+const CACHE = "myhub-v35-2-color";
 
 const ASSETS = [
   "./",
