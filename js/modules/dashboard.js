@@ -1,506 +1,235 @@
-import { getTasksSummary } from "./tasks.js";
-import { getStockSummary } from "./stock.js";
-import { getTrackerSummary } from "./tracker.js";
-import { getSportSummary } from "./sport.js";
-import { getObjectivesSummary } from "./objectives.js";
-import { getPlanningSummary, getPlanningDayItems } from "./planning.js";
-import { getMaintenanceSummary } from "./maintenance.js";
-import { syncMaintenanceTasks } from "../core/maintenance_tasks.js";
-import { getDocumentsSummary } from "./documents.js";
-import { getBudgetSummary } from "./budget.js";
-import { getProjectsSummary } from "./projects.js";
-import { syncDocumentTasks } from "../core/document_tasks.js";
-import { getLearningSummary } from "./learning.js";
-import { getIdeasSummary } from "./ideas.js";
-import { syncLearningObjective } from "../core/learning_sync.js";
-import { getGlobalStatsSummary } from "./stats.js";
-import { getLivingSummary } from "./living.js";
-import { syncLivingCareTasks } from "../core/living_tasks.js";
-import { getBackupStatus } from "../core/backup.js";
-import { getPeopleSummary } from "./people.js";
-import { getMealsSummary } from "./meals.js";
-import { getShoppingSummary } from "./shopping.js";
-import { getRentalSummary } from "./rental.js";
-import { getModuleActivationState, getModuleByRoute } from "../core/modules.js";
+import {getAll,getOne,getDb} from "../core/db.js";
+import {getModuleActivationState} from "../core/modules.js";
+import {escapeHtml as e,todayISO,openModal,closeModal} from "../core/ui.js";
+import {DASHBOARD_KEY,SIZES,SIZE_LABELS,DEFAULT_LAYOUT,WIDGETS,widgetById,normalizeLayout,visibleLayout,widgetAvailable,moveWidget,changeSize,addWidget,gridPositions} from "../core/dashboard_layout.js";
+import {getTasksSummary} from "./tasks.js";
+import {openImmediateTaskModal} from "../core/task_modal_guard.js";
+import {getTrackerSummary} from "./tracker.js";
+import {getSportSummary} from "./sport.js";
+import {getTimeclockSummary} from "./timeclock.js";
+import {getObjectivesSummary} from "./objectives.js";
+import {getPlanningDayItems} from "./planning.js";
+import {getMaintenanceSummary} from "./maintenance.js";
+import {getPeopleSummary} from "./people.js";
+import {getBackupStatus} from "../core/backup.js";
+import {getReminderSummary} from "./notifications.js";
+import {getProjectsSummary} from "./projects.js";
+import {getLearningSummary} from "./learning.js";
+import {getIdeasSummary} from "./ideas.js";
+import {getBudgetSummary} from "./budget.js";
+import {getStockSummary} from "./stock.js";
+import {getRentalSummary} from "./rental.js";
+import {getDocumentsSummary} from "./documents.js";
+import {getLivingSummary} from "./living.js";
+import {getMealsSummary} from "./meals.js";
+import {getShoppingSummary} from "./shopping.js";
+import {getGlobalStatsSummary} from "./stats.js";
 
-function formatMoney(value) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  }).format(Number(value) || 0);
+const money=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(Number(n)||0);
+const duration=minutes=>{let m=Math.max(0,Math.floor(Number(minutes)||0));return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0");};
+const dateLabel=v=>v?String(v).slice(0,10).split("-").reverse().join("/"):"—";
+const nav=route=>window.dispatchEvent(new CustomEvent("myhub:navigate",{detail:route}));
+const m=(value,sub,rows=[],progress=null)=>({value,sub,rows,progress});
+const sourceModule={"objective-recurring":"objectives","objective-milestone":"objectives",maintenance:"maintenance",document:"documents","sport-plan":"sport","living-care":"living","people-reminder":"people"};
+const row=(label,value)=>[label,value];
+const count=(n,label)=>String(n??0)+" "+label;
+const summaries={
+  tasks:async active=>{
+    const s=await getTasksSummary();
+    const tasks=(await getAll("tasks")).filter(t=>!t.done&&t.source!=="sport-plan"&&(!sourceModule[t.source]||active.has(sourceModule[t.source])));
+    tasks.sort((a,b)=>String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999")));
+    return m(String(s.open),s.late?count(s.late,"en retard"):count(s.dueToday,"aujourd’hui"),tasks.slice(0,5).map(t=>row(t.title||"Sans titre",t.dueDate?dateLabel(t.dueDate):"Sans date")));
+  },
+  tracker:async()=>{
+    const s=await getTrackerSummary();
+    if(!s.configured)return m("À configurer","Aucune habitude active");
+    const filled=s.yes+s.no+s.na,total=s.total||0;
+    return m(filled+" / "+total,"Habitudes renseignées",[
+      row("Score du jour",s.score===null?"—":s.score+" %"),row("Objectif",s.goal+" %"),row("À compléter",s.unanswered),row("Essentiels à compléter",s.essentialUnanswered)
+    ],total?filled/total:0);
+  },
+  timeclock:async()=>{
+    const s=await getTimeclockSummary();
+    return m(duration(s.todayMs/60000),({idle:"Non pointé",working:"En travail",paused:"En pause",finished:"Journée terminée"})[s.status]||"Non pointé",[
+      row("Cette semaine",duration(s.weekMs/60000)),row("Ce mois",duration(s.monthMs/60000))
+    ]);
+  },
+  sport:async()=>{
+    const s=await getSportSummary();
+    return m(count(s.countWeek,"séance(s)"),s.nextPlannedLabel?"Prochaine : "+s.nextPlannedLabel:"Cette semaine",[
+      row("Prochaine séance",s.nextPlannedLabel||"Non programmée"),row("Date",dateLabel(s.nextPlannedDate)),row("Dernière activité",s.latestLabel||"—"),row("Objectifs actifs",s.activeGoals)
+    ]);
+  },
+  objectives:async()=>{
+    const s=await getObjectivesSummary();
+    const objectives=(await getAll("objectives")).filter(o=>!["completed","cancelled"].includes(o.status)).sort((a,b)=>String(a.targetDate||"9999").localeCompare(String(b.targetDate||"9999")));
+    return m(count(s.active,"actif(s)"),s.averageProgress+" % de progression moyenne",objectives.slice(0,4).map(o=>row(o.title||"Objectif",dateLabel(o.targetDate))),s.active?s.averageProgress/100:0);
+  },
+  planning:async()=>{
+    const rows=await getPlanningDayItems();
+    return m(count(rows.length,"élément(s)"),rows[0]?.title||"Journée libre",rows.slice(0,5).map(r=>row(r.title||"Événement",r.time||"Journée")));
+  },
+  maintenance:async()=>{const s=await getMaintenanceSummary();return m(count(s.due,"à faire"),count(s.soon,"bientôt"),[row("Biens suivis",s.assets),row("Plans",s.plans),row("Coût total",money(s.totalCost))]);},
+  people:async()=>{const s=await getPeopleSummary();return m(count(s.upcoming,"rappel(s)"),s.nextLabel||"Aucun rappel proche",[row("Prochain rappel",s.nextLabel||"—"),row("Date",dateLabel(s.nextDate)),row("Personnes",s.people),row("Groupes",s.groups)]);},
+  backup:async()=>{const s=await getBackupStatus();return m(s.last?count(s.ageDays,"j"):"Jamais",s.due?"Sauvegarde recommandée":"Sauvegarde à jour",[row("Dernière sauvegarde",s.last?.date?dateLabel(s.last.date):"Aucune"),row("Délai de rappel",s.reminderDays+" jours")]);},
+  notifications:async()=>{const s=await getReminderSummary();return m(s.enabled?s.time:"Désactivé","Rappel général MyHub",[row("Jours sélectionnés",s.days),row("Autres rappels","Voir le centre de notifications")]);},
+  projects:async()=>{const s=await getProjectsSummary();return m(count(s.active,"actif(s)"),s.averageProgress+" % moyen",[row("Terminés",s.completed),row("Dépenses",money(s.expenses))],s.averageProgress/100);},
+  learning:async()=>{const s=await getLearningSummary();return m(duration(s.weekMinutes),"Cette semaine",[row("Ce mois",duration(s.monthMinutes)),row("Sujets actifs",s.active),row("Terminés",s.completed)]);},
+  ideas:async()=>{const s=await getIdeasSummary();return m(count(s.inbox,"à traiter"),count(s.total,"idées"),[row("Conservées",s.kept),row("Transformées",s.converted)]);},
+  budget:async()=>{const s=await getBudgetSummary();return m(money(s.available),"Disponible ce mois",[row("Entrées",money(s.income)),row("Dépenses",money(s.expenses)),row("Épargne",money(s.savings))]);},
+  stock:async()=>{const s=await getStockSummary();return m(count(s.forSale,"en vente"),money(s.profit)+" de marge",[row("Produits",s.totalProducts),row("Vendus",s.sold),row("Valeur estimée",money(s.estimatedValue))]);},
+  rental:async()=>{const s=await getRentalSummary();return m(count(s.active,"en cours"),count(s.upcoming,"à venir"),[row("Prochaine date",dateLabel(s.nextDate)),row("Client",s.nextCustomer||"—"),row("Revenus annuels",money(s.revenueYear))]);},
+  documents:async()=>{const s=await getDocumentsSummary();return m(count(s.due,"à renouveler"),count(s.soon,"bientôt"),[row("Documents suivis",s.total),row("À renouveler",s.due),row("Échéances proches",s.soon)]);},
+  living:async()=>{const s=await getLivingSummary();return m(count(s.due,"soin(s) à faire"),count(s.upcoming,"à venir"),[row("Aquariums",s.aquariums),row("Plantes",s.plants)]);},
+  meals:async()=>{const s=await getMealsSummary();return m(count(s.today,"aujourd’hui"),count(s.plannedWeek,"cette semaine"),[row("Bibliothèque",s.library),row("Favoris",s.favorites)]);},
+  shopping:async()=>{const s=await getShoppingSummary();return m(count(s.todo,"à acheter"),count(s.done,"dans le panier"),[row("Total",s.total),row("Pris",s.done)],s.total?s.done/s.total:0);},
+  stats:async()=>{const s=await getGlobalStatsSummary();return m(count(s.tasksCompleted,"tâches faites"),"Ce mois",[row("Sport",s.sportSessions),row("Tracker",s.trackerScore==null?"—":s.trackerScore+" %"),row("Apprentissage",duration(s.learningMinutes))]);}
+};
+async function readWidget(id,active){
+  if(id==="shortcuts")return m("","",[]);
+  if(id==="alerts"){
+    const rows=[];
+    const b=await getBackupStatus();if(b.due)rows.push(row("Sauvegarde","Recommandée"));
+    const t=await getTasksSummary();if(t.late)rows.push(row("Tâches en retard",t.late));
+    const tr=await getTrackerSummary();if(tr.essentialUnanswered)rows.push(row("Essentiels Tracker",tr.essentialUnanswered));
+    if(active.has("maintenance")){const s=await getMaintenanceSummary();if(s.due)rows.push(row("Entretiens",s.due));}
+    if(active.has("people")){const s=await getPeopleSummary();if(s.upcoming)rows.push(row("Personnes",s.upcoming));}
+    if(active.has("objectives")){const s=await getObjectivesSummary();if(s.behind)rows.push(row("Objectifs à surveiller",s.behind));}
+    if(active.has("documents")){const s=await getDocumentsSummary();if(s.due)rows.push(row("Documents à renouveler",s.due));}
+    if(active.has("living")){const s=await getLivingSummary();if(s.due)rows.push(row("Soins",s.due));}
+    if(active.has("ideas")){const s=await getIdeasSummary();if(s.inbox)rows.push(row("Idées à traiter",s.inbox));}
+    return m(count(rows.length,"alerte(s)"),rows[0]?.[0]||"Tout est à jour",rows);
+  }
+  return summaries[id](active);
 }
-
-function formatSignedMoney(value) {
-  const n = Number(value) || 0;
-  const f = formatMoney(Math.abs(n));
-  return n > 0 ? `+${f}` : n < 0 ? `-${f}` : f;
+function shortcutMarkup(size,active){
+  const actions=[["new-task","＋","Tâche"],["timeclock","◷","Badgeuse"],["tracker","✓","Tracker"],["sport","🏋","Sport"],["modules","▦","Modules"],["settings","⚙","Réglages"]]
+    .filter(([id])=>["new-task","modules","settings"].includes(id)||active.has(id));
+  const n=size==="small"?2:size==="wide"?4:6;
+  return `<div class="dw-shortcuts">${actions.slice(0,n).map(([id,icon,label])=>`<button type="button" class="dw-shortcut" data-action="${id}"><span>${icon}</span><small>${label}</small></button>`).join("")}</div>`;
 }
-
-function formatDuration(minutes) {
-  const total = Number(minutes) || 0;
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
+function widgetMarkup(w,data,editing,active,visible){
+  const def=widgetById.get(w.id),size=w.size;
+  const idx=visible.findIndex(v=>v.id===w.id);
+  const position=`grid-column:${w.col}/span ${w.width};grid-row:${w.row}/span ${w.height}`;
+  const detail=size==="large"&&data?.rows?.length?`<div class="dw-details">${data.rows.slice(0,5).map(([label,value])=>`<div><span>${e(label??"")}</span><strong>${e(value??"—")}</strong></div>`).join("")}</div>`:"";
+  const progress=data?.progress!=null?`<div class="dw-progress" role="progressbar" aria-label="Progression" aria-valuenow="${Math.round(Math.max(0,Math.min(1,data.progress))*100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.max(0,Math.min(100,Number(data.progress)*100))}%"></span></div>`:"";
+  const metric=data?`<div class="dw-value">${e(data.value)}</div><div class="dw-sub">${e(data.sub)}</div>${progress}`:"<div class='dw-sub'>Chargement…</div>";
+  const wideRows=size==="wide"&&data?.rows?.length?`<div class="dw-wide-extra">${data.rows.slice(0,2).map(([label,value])=>`<div><small>${e(label??"")}</small><strong>${e(value??"—")}</strong></div>`).join("")}</div>`:"";
+  const body=wideRows?`<div class="dw-wide-body"><div class="dw-wide-main">${metric}</div>${wideRows}</div>`:metric+detail;
+  const header=`<div class="dw-widget-head"><span class="dw-icon">${e(def.icon)}</span><strong>${e(def.name)}</strong>${!editing&&def.route?'<span class="dw-chevron" aria-hidden="true">›</span>':""}</div>`;
+  const controls=editing?`<div class="dw-edit-controls">
+    <select aria-label="Taille de ${e(def.name)}" data-size="${w.id}">${SIZES.map(s=>`<option value="${s}" ${size===s?"selected":""}>${SIZE_LABELS[s]}</option>`).join("")}</select>
+    <div class="dw-move-controls"><button type="button" data-move="-1" aria-label="Déplacer ${e(def.name)} avant" ${idx===0?"disabled":""}>←</button><button type="button" class="dw-drag" data-drag="${w.id}" aria-label="Glisser ${e(def.name)}" title="Faire glisser">⠿</button><button type="button" data-move="1" aria-label="Déplacer ${e(def.name)} après" ${idx===visible.length-1?"disabled":""}>→</button><button type="button" data-remove="${w.id}" aria-label="Retirer ${e(def.name)}">×</button></div>
+    </div>`:"";
+  const content=editing?header+controls:w.id==="shortcuts"?header+shortcutMarkup(size,active):def.route?`<button type="button" class="dw-open" data-open="${def.route}">${header}${body}</button>`:header+body;
+  return `<article class="dw-widget dw-${size} dw-tone-${def.tone} ${editing?"dw-editing":""}" data-widget="${w.id}" style="${position}">${content}</article>`;
 }
-
-function moduleCard({ icon, name, value, sub, route }) {
-  return `
-    <article class="dashboard-module dashboard-tone-${route}" data-route="${route}">
-      <div class="icon">${icon}</div>
-      <div class="label">${name}</div>
-      <div class="value">${value}</div>
-      <div class="sub">${sub}</div>
-    </article>
-  `;
-}
-
-function alertRow({ icon, title, subtitle, count, route, level = "warning" }) {
-  return `
-    <article class="dashboard-alert ${level}" data-route="${route}">
-      <div class="icon">${icon}</div>
-      <div class="dashboard-alert-main">
-        <strong>${title}</strong>
-        <small>${subtitle}</small>
-      </div>
-      <div class="count">${count}</div>
-    </article>
-  `;
-}
-
-function sourceLabel(source) {
-  if (source === "task") return "Tâche";
-  if (source === "objective") return "Objectif";
-  if (source === "sport") return "Sport";
-  if (source === "project") return "Projet";
-  if (source === "learning") return "Apprentissage";
-  return "Événement";
-}
-
-function sourceRoute(row) {
-  if (row.route) return row.route;
-  if (row.source === "task") return "tasks";
-  if (row.source === "objective") return "objectives";
-  if (row.source === "sport") return "sport";
-  if (row.source === "project") return "projects";
-  if (row.source === "learning") return "learning";
-  return "planning";
-}
-
-function bindRoutes(container) {
-  container.querySelectorAll("[data-route]").forEach(item => {
-    item.addEventListener("click", () => {
-      const route = item.dataset.route;
-      if (!route) return;
-      window.dispatchEvent(new CustomEvent("myhub:navigate", { detail: route }));
+let renderId=0;
+export async function renderDashboard(container){
+  const id=++renderId;
+  const alive=()=>id===renderId&&document.documentElement.dataset.route==="dashboard";
+  container.innerHTML='<section class="dw-shell"><p class="dw-loading">Chargement de ton accueil…</p></section>';
+  let activation,saved;
+  try{[activation,saved]=await Promise.all([getModuleActivationState(),getOne("settings",DASHBOARD_KEY)]);}
+  catch{if(alive())container.innerHTML='<p class="dw-loading">Impossible de charger l’accueil. Réouvre MyHub.</p>';return;}
+  if(!alive())return;
+  const active=new Set(activation.activeIds);
+  let layout=normalizeLayout(saved?.value);
+  let editing=false,busy=false,notice="",models=new Map(),drag=null;
+  const getVisible=()=>visibleLayout(layout,active);
+  const load=async wid=>{
+    if(models.has(wid))return;
+    try{models.set(wid,await readWidget(wid,active));}catch(err){console.warn("Widget indisponible",wid,err);models.set(wid,m("—","Données indisponibles"));}
+  };
+  function render(){
+    if(!alive())return;
+    const visible=getVisible(),date=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+    const hidden=layout.length-visible.length;
+    container.innerHTML=`<section class="dw-shell">
+      <header class="dw-header"><div><h2>Mon espace</h2><p>${e(date)}</p></div><button type="button" class="dw-edit-button" id="dw-edit" ${busy?"disabled":""}>${editing?"Terminer":"✎ Modifier"}</button></header>
+      ${editing?`<div class="dw-editbar"><button type="button" id="dw-add" ${busy?"disabled":""}>＋ Ajouter un widget</button><button type="button" id="dw-reset" ${busy?"disabled":""}>Réinitialiser</button></div><p class="dw-hint">Glisse une poignée sur un autre bloc ou utilise les flèches. Choisis Petit, Long ou Grand.</p>${hidden?`<p class="dw-hint">${hidden} widget(s) masqué(s) : module désactivé.</p>`:""}`:""}
+      <p class="dw-status" role="status" ${notice?"":"hidden"}>${e(notice)}</p>
+      <div class="dw-grid-wrap"><div class="dw-grid">${gridPositions(visible).map(w=>widgetMarkup(w,models.get(w.id),editing,active,visible)).join("")}</div></div>
+      ${visible.length?"":'<div class="dw-empty">Ton accueil est vide. <button type="button" id="dw-empty-add">Ajouter un widget</button></div>'}
+      ${editing&&visible.length?'<button type="button" class="dw-add-bottom" id="dw-add-bottom">＋ Ajouter un widget</button>':""}
+      </section>`;
+    const $=s=>container.querySelector(s);
+    $("#dw-edit").onclick=()=>{if(busy)return;editing=!editing;notice="";render();};
+    $("#dw-add")?.addEventListener("click",showCatalog);
+    $("#dw-add-bottom")?.addEventListener("click",showCatalog);
+    $("#dw-empty-add")?.addEventListener("click",()=>{editing=true;render();showCatalog();});
+    $("#dw-reset")?.addEventListener("click",()=>{if(confirm("Rétablir les widgets par défaut ? Tes données et modules ne seront pas modifiés."))save(normalizeLayout(DEFAULT_LAYOUT));});
+    container.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>nav(b.dataset.open));
+    container.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>b.dataset.action==="new-task"?openImmediateTaskModal():nav(b.dataset.action));
+    if(!editing)return;
+    container.querySelectorAll("[data-size]").forEach(s=>s.onchange=()=>save(changeSize(layout,s.dataset.size,s.value)));
+    container.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>save(layout.filter(w=>w.id!==b.dataset.remove)));
+    container.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>{
+      const from=b.closest("[data-widget]").dataset.widget,i=visible.findIndex(w=>w.id===from),target=visible[i+Number(b.dataset.move)];
+      if(target)save(moveWidget(layout,from,target.id));
     });
-  });
-}
-
-export async function renderDashboard(container) {
-  const activation = await getModuleActivationState();
-  const activeModuleIds = new Set(activation.activeIds);
-
-  if (activeModuleIds.has("maintenance")) await syncMaintenanceTasks();
-  if (activeModuleIds.has("documents")) await syncDocumentTasks();
-  if (activeModuleIds.has("learning")) await syncLearningObjective();
-  if (activeModuleIds.has("living")) await syncLivingCareTasks();
-
-  const [
-    planning,
-    dayItems,
-    maintenance,
-    documents,
-    budget,
-    projects,
-    learning,
-    ideas,
-    tasks,
-    stock,
-    tracker,
-    sport,
-    objectives,
-    globalStats,
-    living,
-    backup,
-    people,
-    meals,
-    shopping,
-    rental
-  ] = await Promise.all([
-    getPlanningSummary(),
-    getPlanningDayItems(),
-    getMaintenanceSummary(),
-    getDocumentsSummary(),
-    getBudgetSummary(),
-    getProjectsSummary(),
-    getLearningSummary(),
-    getIdeasSummary(),
-    getTasksSummary(),
-    getStockSummary(),
-    getTrackerSummary(),
-    getSportSummary(),
-    getObjectivesSummary(),
-    getGlobalStatsSummary(),
-    getLivingSummary(),
-    getBackupStatus(),
-    getPeopleSummary(),
-    getMealsSummary(),
-    getShoppingSummary(),
-    getRentalSummary()
-  ]);
-
-  const today = new Intl.DateTimeFormat("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long"
-  }).format(new Date());
-
-  const alerts = [
-    backup.due
-      ? {
-          icon: "💾",
-          title: "Sauvegarde MyHub recommandée",
-          subtitle: backup.last
-            ? `Dernière sauvegarde il y a ${backup.ageDays} jour${backup.ageDays > 1 ? "s" : ""}.`
-            : "Aucune sauvegarde complète enregistrée sur cet appareil.",
-          count: "!",
-          route: "settings",
-          level: "warning"
-        }
-      : null,
-    people.upcoming
-      ? {
-          icon: "👥",
-          title: "Personnes à ne pas oublier",
-          subtitle: people.nextLabel
-            ? `${people.nextLabel}${people.nextDate ? ` · ${people.nextDate.split("-").reverse().join("/")}` : ""}.`
-            : "Un anniversaire ou événement approche.",
-          count: people.upcoming,
-          route: "people",
-          level: "warning"
-        }
-      : null,
-    tasks.late
-      ? {
-          icon: "✓",
-          title: "Tâches en retard",
-          subtitle: "À traiter pour remettre la journée à plat.",
-          count: tasks.late,
-          route: "tasks",
-          level: "danger"
-        }
-      : null,
-    tracker.configured && tracker.essentialUnanswered
-      ? {
-          icon: "⭐",
-          title: "Essentiels du Tracker",
-          subtitle: `${tracker.essentialUnanswered} habitude${tracker.essentialUnanswered > 1 ? "s" : ""} essentielle${tracker.essentialUnanswered > 1 ? "s" : ""} reste${tracker.essentialUnanswered > 1 ? "nt" : ""} à renseigner.`,
-          count: tracker.essentialUnanswered,
-          route: "tracker"
-        }
-      : null,
-    maintenance.due
-      ? {
-          icon: "🔧",
-          title: "Entretiens à réaliser",
-          subtitle: `${maintenance.soon} autre${maintenance.soon > 1 ? "s" : ""} approche${maintenance.soon > 1 ? "nt" : ""}.`,
-          count: maintenance.due,
-          route: "maintenance",
-          level: "danger"
-        }
-      : null,
-    documents.due
-      ? {
-          icon: "📂",
-          title: "Documents à renouveler",
-          subtitle: `${documents.soon} échéance${documents.soon > 1 ? "s" : ""} bientôt.`,
-          count: documents.due,
-          route: "documents",
-          level: "danger"
-        }
-      : null,
-    objectives.behind
-      ? {
-          icon: "🎯",
-          title: "Objectifs à surveiller",
-          subtitle: `${objectives.averageProgress} % de progression moyenne.`,
-          count: objectives.behind,
-          route: "objectives"
-        }
-      : null,
-    ideas.inbox
-      ? {
-          icon: "💡",
-          title: "Idées à traiter",
-          subtitle: "Décide lesquelles transformer en action.",
-          count: ideas.inbox,
-          route: "ideas"
-        }
-      : null,
-    living.due
-      ? {
-          icon: "🌿",
-          title: "Aquariums & plantes",
-          subtitle: `${living.upcoming} soin${living.upcoming > 1 ? "s" : ""} à venir.`,
-          count: living.due,
-          route: "living"
-        }
-      : null
-  ].filter(Boolean);
-
-  const moduleCards = [
-    {
-      icon: "📊",
-      name: "Stats globales",
-      value: `${globalStats.tasksCompleted} tâches`,
-      sub: `${globalStats.sportSessions} sport · ${formatDuration(globalStats.learningMinutes)} appris`,
-      route: "stats"
-    },
-    {
-      icon: "📅",
-      name: "Planning",
-      value: `${planning.today} aujourd'hui`,
-      sub: planning.nextLabel
-        ? `${planning.nextTime ? `${planning.nextTime} · ` : ""}${planning.nextLabel}`
-        : "Journée libre",
-      route: "planning"
-    },
-    {
-      icon: "✓",
-      name: "Tâches",
-      value: `${tasks.open} en cours`,
-      sub: tasks.late ? `${tasks.late} en retard` : "Rien en retard",
-      route: "tasks"
-    },
-    {
-      icon: "✅",
-      name: "Tracker",
-      value: tracker.configured && tracker.score !== null ? `${tracker.score} %` : "— %",
-      sub: tracker.configured
-        ? (tracker.essentialTotal ? `⭐ Essentiel ${tracker.essentialScore ?? "—"} % · objectif ${tracker.goal} %` : `Objectif ${tracker.goal} %`)
-        : "À configurer",
-      route: "tracker"
-    },
-    {
-      icon: "🏋️",
-      name: "Sport",
-      value: `${sport.countWeek} cette semaine`,
-      sub: sport.nextPlannedLabel
-        ? `Prochaine : ${sport.nextPlannedLabel}`
-        : (sport.latestLabel ? `Dernier : ${sport.latestLabel}` : "Aucune activité"),
-      route: "sport"
-    },
-    {
-      icon: "🧠",
-      name: "Apprentissage",
-      value: formatDuration(learning.weekMinutes),
-      sub: `${learning.active} actif${learning.active > 1 ? "s" : ""}`,
-      route: "learning"
-    },
-    {
-      icon: "🎯",
-      name: "Objectifs",
-      value: `${objectives.active} actif${objectives.active > 1 ? "s" : ""}`,
-      sub: `${objectives.averageProgress} % moyen`,
-      route: "objectives"
-    },
-    {
-      icon: "🏠",
-      name: "Projets",
-      value: `${projects.active} actif${projects.active > 1 ? "s" : ""}`,
-      sub: `${projects.averageProgress} % moyen`,
-      route: "projects"
-    },
-    {
-      icon: "💰",
-      name: "Budget",
-      value: formatSignedMoney(budget.available),
-      sub: `${formatMoney(budget.savings)} épargnés`,
-      route: "budget"
-    },
-    {
-      icon: "📦",
-      name: "Stock",
-      value: formatSignedMoney(stock.profit),
-      sub: `${stock.forSale} en vente`,
-      route: "stock"
-    },
-    {
-      icon: "🛢️",
-      name: "Location",
-      value: rental.active ? `${rental.active} en cours` : `${rental.upcoming} à venir`,
-      sub: rental.nextDate
-        ? `${rental.nextDate.split("-").reverse().join("/")} · ${rental.nextCustomer || "prochaine location"}`
-        : `${formatMoney(rental.revenueYear)} cette année`,
-      route: "rental"
-    },
-    {
-      icon: "🔧",
-      name: "Entretien",
-      value: maintenance.due ? `${maintenance.due} à faire` : `${maintenance.assets} biens`,
-      sub: maintenance.soon ? `${maintenance.soon} bientôt` : "À jour",
-      route: "maintenance"
-    },
-    {
-      icon: "📂",
-      name: "Documents",
-      value: documents.due ? `${documents.due} à renouveler` : `${documents.total} suivis`,
-      sub: documents.soon ? `${documents.soon} bientôt` : "À jour",
-      route: "documents"
-    },
-    {
-      icon: "🌿",
-      name: "Aquariums & Plantes",
-      value: `${living.aquariums} bac${living.aquariums > 1 ? "s" : ""} · ${living.plants} plante${living.plants > 1 ? "s" : ""}`,
-      sub: living.due ? `${living.due} soin${living.due > 1 ? "s" : ""} à faire` : "À jour",
-      route: "living"
-    },
-    {
-      icon: "👥",
-      name: "Personnes",
-      value: `${people.people} personne${people.people === 1 ? "" : "s"}`,
-      sub: people.upcoming
-        ? `${people.upcoming} rappel${people.upcoming === 1 ? "" : "s"} à surveiller`
-        : `${people.groups} groupe${people.groups === 1 ? "" : "s"}`,
-      route: "people"
-    },
-    {
-      icon: "🍽️",
-      name: "Repas",
-      value: `${meals.plannedWeek} planifié${meals.plannedWeek === 1 ? "" : "s"}`,
-      sub: `${meals.library} repas · ${meals.favorites} favoris`,
-      route: "meals"
-    },
-    {
-      icon: "🛒",
-      name: "Courses",
-      value: shopping.todo ? `${shopping.todo} à acheter` : "Liste à jour",
-      sub: shopping.total ? `${shopping.done} pris sur ${shopping.total}` : "Liste vide",
-      route: "shopping"
-    },
-    {
-      icon: "💡",
-      name: "Idées",
-      value: `${ideas.inbox} à traiter`,
-      sub: `${ideas.converted} transformée${ideas.converted > 1 ? "s" : ""}`,
-      route: "ideas"
-    }
-  ];
-
-  container.innerHTML = `
-    <section class="dashboard-shell">
-      <div class="dashboard-hero-v27">
-        <div class="dashboard-hero-copy">
-          <p class="dashboard-kicker">VUE D’ENSEMBLE</p>
-          <p class="date">${today}</p>
-          <div class="dashboard-hero-line">
-            <h2>${planning.today ? `${planning.today} élément${planning.today > 1 ? "s" : ""} aujourd'hui` : "Rien d'urgent aujourd'hui"}</h2>
-            ${alerts.length ? `<span class="dashboard-attention-badge">${alerts.length} à voir</span>` : `<span class="dashboard-attention-badge calm">À jour</span>`}
-          </div>
-          <p>${planning.nextLabel ? `Prochain : ${planning.nextTime ? `${planning.nextTime} · ` : ""}${planning.nextLabel}` : "Ta journée est légère."}</p>
-        </div>
-        <div class="dashboard-hero-actions-v27">
-          <button class="dashboard-main-action" data-route="planning">Voir ma journée</button>
-          <button class="dashboard-secondary-action" id="dashboard-quick-add">＋ Ajouter</button>
-        </div>
-      </div>
-
-      <section class="dashboard-glance" aria-label="Résumé du jour">
-        <article data-route="tasks" class="dashboard-glance-card dashboard-glance-tasks ${tasks.late ? "danger" : ""}">
-          <span>✓ Tâches</span>
-          <strong>${tasks.late ? `${tasks.late} retard${tasks.late > 1 ? "s" : ""}` : `${tasks.dueToday} aujourd'hui`}</strong>
-          <small>${tasks.open} ouvertes</small>
-        </article>
-        <article data-route="tracker" class="dashboard-glance-card dashboard-glance-tracker">
-          <span>✅ Tracker</span>
-          <strong>${tracker.configured && tracker.score !== null ? `${tracker.score} %` : "À remplir"}</strong>
-          <small>${tracker.essentialTotal ? `⭐ ${tracker.essentialScore ?? "—"} % essentiel` : `Objectif ${tracker.goal ?? "—"} %`}</small>
-        </article>
-        <article data-route="sport" class="dashboard-glance-card dashboard-glance-sport">
-          <span>🏋️ Sport</span>
-          <strong>${sport.countWeek} cette semaine</strong>
-          <small>${sport.nextPlannedLabel ? sport.nextPlannedLabel : (sport.latestLabel || "Aucune activité")}</small>
-        </article>
-        <article data-route="budget" class="dashboard-glance-card dashboard-glance-budget">
-          <span>💰 Budget</span>
-          <strong>${formatSignedMoney(budget.available)}</strong>
-          <small>disponible ce mois</small>
-        </article>
-      </section>
-
-      ${alerts.length ? `
-        <section class="dashboard-section dashboard-attention-section">
-          <div class="dashboard-section-head">
-            <div>
-              <h2>À traiter</h2>
-              <p>Uniquement ce qui demande vraiment ton attention.</p>
-            </div>
-          </div>
-          <div class="dashboard-alerts">
-            ${alerts.map(alertRow).join("")}
-          </div>
-        </section>
-      ` : ""}
-
-      <section class="dashboard-section dashboard-today-section">
-        <div class="dashboard-section-head">
-          <div>
-            <h2>Aujourd'hui</h2>
-            <p>Ton prochain passage à l'action.</p>
-          </div>
-          <button class="dashboard-text-btn" data-route="planning">Tout voir</button>
-        </div>
-
-        <div class="dashboard-timeline">
-          ${
-            dayItems.length
-              ? dayItems.slice(0,5).map(row => `
-                  <article class="dashboard-timeline-item" data-route="${sourceRoute(row)}">
-                    <div class="dashboard-timeline-time">${row.time || "Journée"}</div>
-                    <i class="dashboard-timeline-dot ${row.source}"></i>
-                    <div class="dashboard-timeline-main">
-                      <strong>${row.done ? "✓ " : ""}${String(row.title || "").replace(/[&<>"']/g, ch => ({
-                        "&": "&amp;",
-                        "<": "&lt;",
-                        ">": "&gt;",
-                        '"': "&quot;",
-                        "'": "&#039;"
-                      }[ch]))}</strong>
-                      <small>${sourceLabel(row.source)}${row.subtitle ? ` · ${String(row.subtitle).replace(/[&<>"']/g, "")}` : ""}</small>
-                    </div>
-                    <span class="dashboard-row-chevron">›</span>
-                  </article>
-                `).join("")
-              : `<div class="dashboard-empty-v27"><strong>Journée libre</strong><span>Rien n'est prévu aujourd'hui.</span></div>`
-          }
-        </div>
-      </section>
-
-      <section class="dashboard-section">
-        <div class="dashboard-section-head">
-          <div>
-            <h2>Mes modules</h2>
-            <p>Accès rapide à tout MyHub.</p>
-          </div>
-          <button class="dashboard-text-btn" data-route="modules">Tous</button>
-        </div>
-
-        <div class="dashboard-module-grid dashboard-module-grid-v27">
-          ${moduleCards.map(moduleCard).join("")}
-        </div>
-      </section>
-    </section>
-  `;
-
-  container.querySelectorAll("[data-route]").forEach(node => {
-    const module = getModuleByRoute(node.dataset.route);
-    if (module && !activeModuleIds.has(module.id)) node.remove();
-  });
-
-  bindRoutes(container);
-  container.querySelector("#dashboard-quick-add")?.addEventListener("click", () => {
-    document.getElementById("quick-add")?.click();
-  });
+    container.querySelectorAll("[data-drag]").forEach(b=>{
+      b.onpointerdown=ev=>{
+        if(busy||ev.button!==0)return;
+        ev.preventDefault();b.setPointerCapture(ev.pointerId);
+        drag={id:b.dataset.drag,target:null,pointer:ev.pointerId};
+        b.closest("[data-widget]").classList.add("dw-dragging");
+      };
+      b.onpointermove=ev=>{
+        if(!drag||drag.pointer!==ev.pointerId)return;
+        const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-widget]");
+        container.querySelectorAll(".dw-drop").forEach(el=>el.classList.remove("dw-drop"));
+        drag.target=target?.dataset.widget===drag.id?null:target?.dataset.widget;
+        if(drag.target)target.classList.add("dw-drop");
+        if(ev.clientY<90)window.scrollBy(0,-12);
+        else if(ev.clientY>window.innerHeight-110)window.scrollBy(0,12);
+      };
+      const finish=ev=>{
+        if(!drag||drag.pointer!==ev.pointerId)return;
+        const {id:from,target}=drag;drag=null;
+        if(b.hasPointerCapture(ev.pointerId))b.releasePointerCapture(ev.pointerId);
+        container.querySelectorAll(".dw-drop,.dw-dragging").forEach(el=>el.classList.remove("dw-drop","dw-dragging"));
+        if(ev.type==="pointerup"&&target&&target!==from)save(moveWidget(layout,from,target));
+      };
+      b.onpointerup=finish;b.onpointercancel=finish;b.onlostpointercapture=finish;
+    });
+  }
+  async function save(next){
+    if(busy||!alive())return;
+    busy=true;notice="Enregistrement…";
+    const previous=layout;layout=normalizeLayout(next);render();
+    try{
+      const db=await getDb();
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction("settings","readwrite");
+        tx.oncomplete=()=>resolve();
+        tx.onerror=tx.onabort=()=>reject(tx.error||new Error("Enregistrement annulé"));
+        tx.objectStore("settings").put({key:DASHBOARD_KEY,value:layout,updatedAt:new Date().toISOString()});
+      });
+      notice="Disposition enregistrée.";
+    }catch{layout=previous;notice="Enregistrement impossible. Disposition précédente conservée.";}
+    busy=false;render();
+    await Promise.all(getVisible().map(w=>load(w.id)));
+    if(alive()&&!editing)render();
+  }
+  function showCatalog(){
+    if(!alive()||busy)return;
+    const added=new Set(layout.map(w=>w.id));
+    const available=WIDGETS.filter(w=>widgetAvailable(w.id,active)&&!added.has(w.id));
+    const inactive=WIDGETS.filter(w=>!widgetAvailable(w.id,active)&&!added.has(w.id));
+    const hidden=layout.filter(w=>!widgetAvailable(w.id,active));
+    openModal(`<div class="modal-head"><h2>Catalogue des widgets</h2><button class="icon-btn" id="dw-catalog-close" aria-label="Fermer">×</button></div>
+      <div class="dw-catalog">${available.map(w=>`<article class="dw-catalog-card dw-tone-${w.tone}"><div class="dw-widget-head"><span class="dw-icon">${e(w.icon)}</span><strong>${e(w.name)}</strong></div><p>${e(w.description)}</p><div class="dw-catalog-sizes">${SIZES.map(s=>`<button type="button" data-catalog="${w.id}" data-catalog-size="${s}"><span class="dw-size-preview dw-preview-${s}"></span>${SIZE_LABELS[s]}</button>`).join("")}</div></article>`).join("")||'<p>Tous les widgets des modules actifs sont déjà présents.</p>'}
+      ${inactive.length?'<p class="dw-hint">Active un module pour accéder à son widget : '+e(inactive.map(w=>w.name).join(", "))+'</p>':""}
+      ${hidden.length?`<div class="dw-catalog-hidden"><h3>Widgets suspendus</h3>${hidden.map(w=>`<button class="ghost-btn" data-remove-hidden="${w.id}">Retirer ${e(widgetById.get(w.id).name)} de l’accueil</button>`).join("")}</div>`:""}
+      </div>`);
+    const root=document.getElementById("modal-root");
+    root.querySelector("#dw-catalog-close").onclick=closeModal;
+    root.querySelectorAll("[data-catalog]").forEach(b=>b.onclick=()=>{closeModal();save(addWidget(layout,b.dataset.catalog,b.dataset.catalogSize));});
+    root.querySelectorAll("[data-remove-hidden]").forEach(b=>b.onclick=()=>{closeModal();save(layout.filter(w=>w.id!==b.dataset.removeHidden));});
+  }
+  render();
+  await Promise.all(getVisible().map(w=>load(w.id)));
+  if(alive()&&!editing)render();
 }

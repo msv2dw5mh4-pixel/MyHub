@@ -1,3 +1,9 @@
+# MyHub V34.1 — Accueil personnalisable
+
+Sur l’accueil, appuyer sur Modifier, Ajouter un widget, choisir Petit (1 colonne et 1 ligne), Long (2 colonnes et 1 ligne) ou Grand (2 colonnes et 2 lignes). Glisser la poignée sur un autre widget ou utiliser les flèches pour modifier l’ordre. Le placement s’aligne automatiquement sur la grille. Les flèches changent l’ordre de lecture, pas une position libre en pixels. Chaque modification est enregistrée localement dans IndexedDB, clé dashboard.widgets.v1. Les widgets des modules inactifs sont suspendus sans effacer leur configuration ; on peut les retirer du catalogue. Retirer un widget ne désactive pas le module correspondant. Réinitialiser ne touche qu’à la disposition.
+
+Les cartes ouvrent leur module, les raccourcis permettent notamment de créer une tâche et d’ouvrir directement la badgeuse, le Tracker ou le sport. Les listes sont des aperçus ; pour modifier une donnée ouvrir le module dédié. La disposition initiale comprend Badgeuse, Tracker, Tâches, Sport, Raccourcis et Sauvegardes. Les autres cartes sont disponibles via le catalogue des widgets. Le logo Genesis et les notifications Cloudflare sont conservés sans changement. Aucun changement de version de base (21).
+
 # MyHub V34.0.1 — Identité Genesis
 
 Nouvelle icône de l’écran d’accueil, en vert futuriste. Aucun changement de données, de modules ou de configuration Cloudflare. iOS peut conserver l’ancienne icône sur les installations existantes. Ne pas supprimer l’application sans sauvegarde vérifiée.

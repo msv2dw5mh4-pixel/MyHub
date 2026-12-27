@@ -1,4 +1,4 @@
-const CACHE = "myhub-v34-0-1-genesis";
+const CACHE = "myhub-v34-1-widgets";
 
 const ASSETS = [
   "./",
@@ -27,6 +27,7 @@ const ASSETS = [
   "./css/timeclock.css",
   "./js/app.js",
   "./js/core/db.js",
+  "./js/core/dashboard_layout.js",
   "./js/core/notification_center.js",
   "./js/core/version.js",
   "./js/core/theme.js",

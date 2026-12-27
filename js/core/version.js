@@ -1,12 +1,14 @@
-export const APP_VERSION = "V34.0.1";
+export const APP_VERSION = "V34.1";
 export const RELEASE_INFO = {
-  "version": "V34.0.1",
+  "version": "V34.1",
   "date": "27 décembre 2026",
-  "title": "Identité Genesis",
-  "summary": "Nouvelle icône MyHub verte et futuriste pour l’écran d’accueil.",
+  "title": "Accueil personnalisable",
+  "summary": "Tableau de bord modulaire : widgets petits, longs et grands, catalogue et déplacement.",
   "details": [
-    "Icône Genesis adaptée aux formats iPhone 180 px et PWA 192/512 px.",
-    "Cache actualisé.",
-    "Données, modules et fonctionnement des notifications inchangés."
+    "Choix des widgets parmi les modules actifs, sauvegardes, alertes et raccourcis.",
+    "Trois tailles : demi-largeur, pleine largeur, pleine largeur sur deux lignes.",
+    "Déplacement tactile ou flèches, redimensionnement, retrait et réinitialisation.",
+    "Disposition sauvegardée localement et incluse dans les exports.",
+    "Aucune migration de données, logo Genesis et notifications conservés."
   ]
 };
