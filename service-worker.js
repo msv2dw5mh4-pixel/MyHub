@@ -1,11 +1,10 @@
-const CACHE = "myhub-v35-2-color";
+const CACHE = "myhub-v35-0-construction";
 
 const ASSETS = [
   "./",
   "./index.html",
   "./css/style.css",
   "./css/theme.css",
-  "./css/minimal.css",
   "./css/dashboard.css",
   "./css/construction.css",
   "./css/stats.css",
