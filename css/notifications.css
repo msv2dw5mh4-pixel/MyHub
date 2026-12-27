@@ -13,3 +13,14 @@
 .notification-actions-inline{display:grid;grid-template-columns:1fr 1fr;gap:8px}.notification-test-btn{width:100%;border:0;border-radius:14px;padding:13px;background:var(--text);color:var(--surface);font-weight:900}
 .notification-message-preview{margin:6px 0 0;color:var(--muted);font-size:12px}.notification-info{padding:12px;border-radius:16px;background:var(--surface-soft);display:grid;gap:5px}.notification-info strong{font-size:11px}.notification-info p{margin:0;color:var(--muted);font-size:10px;line-height:1.45}
 @media(max-width:420px){.notification-hero h2{font-size:18px}.notification-days{gap:3px}.notification-days label{padding:8px 1px;font-size:8px}}
+
+/* V33.10 — état Cloudflare et configuration d'appareil */
+.notification-small{margin:0;color:var(--muted);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.notification-card .field input[type=password]{width:100%;min-width:0;font-size:16px}
+.notification-card button:disabled{opacity:.52;cursor:not-allowed}
+.notification-status .push-status-badge{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);font-size:10px;white-space:nowrap;letter-spacing:0;text-transform:none}
+.notification-status .push-status-badge[data-state=good]{color:#166534;background:#dcfce7;border-color:#86efac}
+.notification-status .push-status-badge[data-state=bad]{color:#991b1b;background:#fee2e2;border-color:#fca5a5}
+.notification-switch input:focus-visible+span{outline:2px solid currentColor;outline-offset:3px}
+.notification-info{font-size:12px;line-height:1.5}
+.notification-info strong,.notification-info p{font-size:12px;line-height:1.5}

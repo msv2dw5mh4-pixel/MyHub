@@ -12,8 +12,11 @@ function timestampName(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}`;
 }
 
-export function backupFilename(prefix = "MyHub_Backup") {
-  return `${prefix}_${timestampName()}.json`;
+export function backupFilename(prefix = "Save My Hub") {
+  if (prefix !== "Save My Hub") return `${prefix}_${timestampName()}.json`;
+  const date = new Date();
+  const pad = v => String(v).padStart(2, "0");
+  return `Save My Hub - ${pad(date.getDate())}-${pad(date.getMonth()+1)}-${date.getFullYear()}.json`;
 }
 
 export function serializeBackup(payload) {

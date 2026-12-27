@@ -101,7 +101,9 @@ export async function renderModules(container) {
     button.addEventListener("click", async () => {
       const id = button.dataset.moduleToggle;
       const activate = button.dataset.nextState === "on";
-      if (!activate && !confirm("Désactiver ce module ? Ses données seront conservées.")) return;
+      if (!activate && !confirm(id === "notifications"
+        ? "Masquer le module Rappel MyHub ? Les rappels programmés sur Cloudflare continueront. Pour les arrêter, désactive le rappel dans le module et enregistre avant de le masquer."
+        : "Désactiver ce module ? Ses données seront conservées.")) return;
       button.disabled = true;
       button.textContent = activate ? "Activation…" : "Désactivation…";
       await setModuleActive(id, activate);

@@ -1,6 +1,6 @@
 {
-  "version": "V33.9.3",
-  "date": "17 décembre 2026",
-  "title": "Sport — Remplacement des exercices en séance",
-  "summary": "L’exercice remplacé conserve sa position dans la séance en cours."
+  "version": "V33.10",
+  "date": "27 décembre 2026",
+  "title": "Notifications Cloudflare & sauvegardes",
+  "summary": "Rappels à distance, test Web Push et nouveau nom de sauvegarde."
 }

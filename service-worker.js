@@ -1,4 +1,4 @@
-const CACHE = "myhub-v33-9-3-sport-replace-order";
+const CACHE = "myhub-v33-10-web-push";
 
 const ASSETS = [
   "./",
@@ -86,7 +86,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE)
+          .filter(key => key.startsWith("myhub-") && key !== CACHE)
           .map(key => caches.delete(key))
       )
     )
@@ -98,6 +98,8 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
+  // Les appels Cloudflare authentifiés ne doivent jamais être mis en cache.
+  if (url.origin !== self.location.origin) return;
 
   if (url.pathname.endsWith("/version.json")) {
     event.respondWith(

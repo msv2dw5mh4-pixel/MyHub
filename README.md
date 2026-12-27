@@ -1,3 +1,7 @@
+# MyHub V33.10 — Notifications Cloudflare & sauvegardes
+
+Activer le module Rappel MyHub, ouvrir depuis l’icône iPhone, saisir uniquement MYHUB_ACCESS_TOKEN, vérifier le jeton, choisir l’heure et les jours, activer les notifications, puis lancer un test Cloudflare. Le rappel automatique nécessite un interrupteur actif et un enregistrement confirmé. Le jeton reste dans localStorage de l’appareil et n’est pas inclus dans les exports IndexedDB. Toutes les autres données restent locales. Cloudflare conserve uniquement les abonnements Web Push et leur programmation. L’ancien minuteur local est supprimé. Masquer le module ne coupe pas un rappel serveur : désactiver et enregistrer avant de le masquer. La base IndexedDB et son schéma ne changent pas. Les sauvegardes manuelles utilisent le nom Save My Hub - JJ-MM-AAAA.json ; les sauvegardes de sécurité avant restauration gardent leur nom distinct.
+
 # MyHub V33.9.3 — Sport : remplacement à la même position
 
 Pendant une séance de musculation, le nouvel exercice remplace l’ancien à son emplacement exact, sans déplacer les autres exercices. Un ajout simple continue de s’insérer à la fin. Une confirmation protège les séries et notes déjà renseignées sur l’exercice à remplacer. Le programme d’origine et les autres données ne sont pas modifiés. Le design V33.9.2 et le schéma IndexedDB sont conservés.

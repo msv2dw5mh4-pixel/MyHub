@@ -2,247 +2,343 @@ import { getOne, putOne } from "../core/db.js";
 import { escapeHtml } from "../core/ui.js";
 
 const SETTINGS_KEY = "notifications.myhubReminder";
-const LAST_SENT_KEY = "notifications.myhubReminder.lastSent";
-let schedulerId = null;
-
+// Identifiants propres à cet appareil, exclus de la sauvegarde IndexedDB.
+const TOKEN_KEY = "myhub.push.accessToken.v1";
+const ENDPOINT_KEY = "myhub.push.endpoint.v1";
+const WORKER = "https://myhub-notifications.louisvales.workers.dev";
+const MESSAGE = "C’est l’heure de compléter MyHub";
 const DAY_LABELS = [
-  { value: 1, label: "Lun" },
-  { value: 2, label: "Mar" },
-  { value: 3, label: "Mer" },
-  { value: 4, label: "Jeu" },
-  { value: 5, label: "Ven" },
-  { value: 6, label: "Sam" },
-  { value: 0, label: "Dim" }
+  {value:1,label:"Lun"},{value:2,label:"Mar"},{value:3,label:"Mer"},
+  {value:4,label:"Jeu"},{value:5,label:"Ven"},{value:6,label:"Sam"},{value:0,label:"Dim"}
 ];
 
 function defaults() {
-  return {
-    enabled: false,
-    time: "20:30",
-    days: [1,2,3,4,5,6,0],
-    message: "C’est l’heure de compléter MyHub"
-  };
+  return {enabled:false,time:"20:30",days:[1,2,3,4,5,6,0],message:MESSAGE};
 }
 
 async function getSettings() {
-  const row = await getOne("settings", SETTINGS_KEY).catch(() => null);
-  return { ...defaults(), ...(row?.value || {}) };
+  const row=await getOne("settings",SETTINGS_KEY).catch(()=>null);
+  const value={...defaults(),...(row?.value||{})};
+  if(!Array.isArray(value.days))value.days=defaults().days;
+  return value;
 }
 
 async function saveSettings(value) {
-  await putOne("settings", {
-    key: SETTINGS_KEY,
-    value,
-    updatedAt: new Date().toISOString()
-  });
+  // Seuls les choix de rappel sont exportables; aucun jeton ni abonnement.
+  await putOne("settings",{key:SETTINGS_KEY,value:{
+    enabled:value.enabled,time:value.time,days:value.days,message:MESSAGE
+  },updatedAt:new Date().toISOString()});
 }
 
-function notificationSupported() {
-  return "Notification" in window && "serviceWorker" in navigator;
+function support() {
+  return "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+}
+function permissionText() {
+  if(!support())return "Web Push non disponible";
+  if(Notification.permission==="granted")return "Autorisées";
+  if(Notification.permission==="denied")return "Refusées — vérifier Réglages iOS";
+  return "Autorisation nécessaire";
+}
+function readLocal(key) {
+  try{return localStorage.getItem(key)||"";}catch{return "";}
+}
+function storeLocal(key,value) {
+  try{
+    if(value)localStorage.setItem(key,value);
+    else localStorage.removeItem(key);
+  }catch{throw new Error("Impossible de conserver la configuration sur cet appareil.");}
 }
 
-async function showMyHubNotification(message) {
-  if (!notificationSupported()) {
-    throw new Error("Les notifications ne sont pas prises en charge sur cet appareil.");
-  }
-
-  if (Notification.permission !== "granted") {
-    throw new Error("Autorise d’abord les notifications.");
-  }
-
-  const registration = await navigator.serviceWorker.ready;
-  await registration.showNotification("MyHub", {
-    body: message || defaults().message,
-    icon: "./assets/icons/icon-192.png",
-    badge: "./assets/icons/icon-192.png",
-    tag: "myhub-daily-reminder",
-    renotify: true,
-    data: { route: "dashboard" }
-  });
-
-  try {
-    if ("setAppBadge" in navigator) await navigator.setAppBadge(1);
-  } catch {}
+function decodeKey(value) {
+  if(typeof value!=="string"||! /^[A-Za-z0-9_-]{87}$/.test(value))
+    throw new Error("La clé publique Cloudflare est invalide.");
+  const bytes=Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/").padEnd(88,"=")),c=>c.charCodeAt(0));
+  if(bytes.length!==65||bytes[0]!==4)throw new Error("La clé publique Cloudflare est invalide.");
+  return bytes;
 }
-
-export async function clearMyHubBadge() {
-  try {
-    if ("clearAppBadge" in navigator) await navigator.clearAppBadge();
-  } catch {}
+function sameKey(subscription,key) {
+  const stored=subscription?.options?.applicationServerKey;
+  if(!stored)return true;
+  const bytes=new Uint8Array(stored);
+  return bytes.length===key.length&&bytes.every((b,i)=>b===key[i]);
 }
-
-async function checkScheduledReminder() {
-  const settings = await getSettings();
-  if (!settings.enabled || Notification.permission !== "granted") return;
-
-  const now = new Date();
-  if (!(settings.days || []).map(Number).includes(now.getDay())) return;
-
-  const hh = String(now.getHours()).padStart(2, "0");
-  const mm = String(now.getMinutes()).padStart(2, "0");
-  if (`${hh}:${mm}` !== settings.time) return;
-
-  const dayKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}__${settings.time}`;
-  const previous = await getOne("settings", LAST_SENT_KEY).catch(() => null);
-  if (previous?.value === dayKey) return;
-
-  await showMyHubNotification(settings.message);
-  await putOne("settings", {
-    key: LAST_SENT_KEY,
-    value: dayKey,
-    updatedAt: new Date().toISOString()
-  });
-}
-
-export function startMyHubReminderScheduler() {
-  if (schedulerId) return;
-  checkScheduledReminder().catch(console.warn);
-  schedulerId = setInterval(() => {
-    checkScheduledReminder().catch(console.warn);
-  }, 30000);
-}
-
-export async function getReminderSummary() {
-  const settings = await getSettings();
+function cloudReminder(value) {
+  const [hour,minute]=value.time.split(":").map(Number);
   return {
-    enabled: settings.enabled,
-    time: settings.time,
-    days: settings.days?.length || 0,
-    permission: notificationSupported() ? Notification.permission : "unsupported"
+    enabled:value.enabled,hour,minute,
+    weekday_mask:value.days.reduce((mask,d)=>mask|(1<<((d+6)%7)),0)
   };
+}
+async function cloud(path,token,body) {
+  if(!token)throw new Error("Renseigne ton jeton d’accès Cloudflare.");
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    let response;
+    try{
+      response=await fetch(WORKER+path,{
+        method:body===undefined?"GET":"POST",
+        headers:{Authorization:"Bearer "+token,...(body===undefined?{}:{"Content-Type":"application/json"})},
+        body:body===undefined?undefined:JSON.stringify(body),
+        cache:"no-store",credentials:"omit",redirect:"error",signal:controller.signal
+      });
+    }catch{throw new Error("Cloudflare est inaccessible. Vérifie Internet puis réessaie.");}
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok){
+      const error=new Error(response.status===401?"Jeton d’accès incorrect.":
+        response.status===403?"L’adresse de cette application n’est pas autorisée par Cloudflare.":
+        response.status===404?"Appareil non enregistré sur Cloudflare.":
+        response.status===410?"Abonnement expiré. Réactive les notifications.":
+        response.status===502?"Le service de notifications a refusé l’envoi.":
+        "Cloudflare n’a pas confirmé l’opération ("+response.status+").");
+      error.status=response.status;throw error;
+    }
+    return data;
+  }finally{clearTimeout(timer);}
+}
+function waitRegistration() {
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error("Service Worker non prêt. Rouvre MyHub depuis l’écran d’accueil.")),10000);
+    navigator.serviceWorker.ready.then(r=>{clearTimeout(timer);resolve(r);},e=>{clearTimeout(timer);reject(e);});
+  });
+}
+
+// L'ancien minuteur local est volontairement supprimé : un seul expéditeur,
+// Cloudflare, évite les rappels en double lorsque MyHub est ouvert.
+export function startMyHubReminderScheduler() {}
+export async function clearMyHubBadge() {
+  try{if("clearAppBadge" in navigator)await navigator.clearAppBadge();}catch{}
+}
+export async function getReminderSummary() {
+  const value=await getSettings();
+  return {enabled:value.enabled,time:value.time,days:value.days.length,permission:support()?Notification.permission:"unsupported"};
+}
+function remoteDescription(reminder) {
+  if(!reminder)return "Aucun rappel programmé sur le serveur.";
+  if(!reminder.enabled)return "Rappel désactivé sur le serveur.";
+  const time=String(reminder.hour).padStart(2,"0")+":"+String(reminder.minute).padStart(2,"0");
+  const days=DAY_LABELS.filter(d=>reminder.weekday_mask&(1<<((d.value+6)%7))).map(d=>d.label).join(", ");
+  return "Rappel actif à "+time+" · "+days+" (heure de Paris).";
 }
 
 export async function renderNotifications(container) {
-  const settings = await getSettings();
-  const permission = notificationSupported() ? Notification.permission : "unsupported";
-  const selected = new Set((settings.days || []).map(Number));
-
-  container.innerHTML = `
+  let settings=await getSettings();
+  const selected=new Set(settings.days.map(Number));
+  container.innerHTML=`
     <section class="notification-module">
       <div class="notification-hero">
-        <div>
-          <p class="eyebrow">RAPPEL MYHUB</p>
-          <h2>🔔 C’est l’heure de compléter MyHub</h2>
-          <p>Un rappel simple, indépendant des autres modules.</p>
-        </div>
-        <label class="notification-switch">
-          <input id="notification-enabled" type="checkbox" ${settings.enabled ? "checked" : ""}>
+        <div><h2>🔔 C’est l’heure de compléter MyHub</h2>
+          <p>Un rappel sur ton téléphone, même lorsque MyHub est fermé.</p></div>
+        <label class="notification-switch" aria-label="Activer le rappel programmé">
+          <input id="notification-enabled" type="checkbox" ${settings.enabled?"checked":""}>
           <span></span>
         </label>
       </div>
-
       <section class="notification-card">
         <div class="notification-status">
-          <div>
-            <span>Autorisation iPhone</span>
-            <strong>${
-              permission === "granted" ? "✓ Notifications autorisées" :
-              permission === "denied" ? "Notifications refusées" :
-              permission === "unsupported" ? "Non pris en charge" :
-              "Autorisation nécessaire"
-            }</strong>
-          </div>
-          ${permission !== "granted" && permission !== "unsupported"
-            ? `<button class="primary-btn" id="notification-permission">Autoriser</button>`
-            : ""
-          }
+          <div><span>Connexion Cloudflare</span><strong id="push-server-status">Vérification…</strong></div>
+          <span id="push-status-badge" class="push-status-badge">Connexion</span>
         </div>
+        <div class="field">
+          <label for="push-token">Jeton d’accès (MYHUB_ACCESS_TOKEN)</label>
+          <input id="push-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coller le jeton généré sur ton Mac">
+        </div>
+        <button class="primary-btn" id="push-connect">Vérifier et enregistrer le jeton</button>
+        <p class="notification-small">Le jeton reste sur cet appareil et ne figure pas dans les sauvegardes. Ne colle pas la clé VAPID privée.</p>
+        <div class="notification-status"><div><span>Autorisation système</span><strong id="push-permission">${permissionText()}</strong></div></div>
+        <button class="primary-btn" id="push-activate" disabled>Activer les notifications sur cet appareil</button>
+        <button class="ghost-btn" id="push-disconnect" disabled>Déconnecter cet appareil</button>
       </section>
-
       <section class="notification-card">
         <h3>Quand me rappeler ?</h3>
-
         <div class="field notification-time-field">
-          <label>Heure</label>
-          <input type="time" id="notification-time" value="${escapeHtml(settings.time || "20:30")}">
+          <label for="notification-time">Heure de Paris</label>
+          <input type="time" id="notification-time" value="${escapeHtml(settings.time||"20:30")}">
         </div>
-
         <div class="notification-days">
-          ${DAY_LABELS.map(day => `
-            <label class="${selected.has(day.value) ? "active" : ""}">
-              <input type="checkbox" value="${day.value}" ${selected.has(day.value) ? "checked" : ""}>
-              <span>${day.label}</span>
-            </label>
-          `).join("")}
+          ${DAY_LABELS.map(d=>`<label class="${selected.has(d.value)?"active":""}">
+             <input type="checkbox" value="${d.value}" ${selected.has(d.value)?"checked":""}>
+             <span>${d.label}</span></label>`).join("")}
         </div>
-
         <div class="notification-actions-inline">
           <button class="ghost-btn" id="notification-everyday">Tous les jours</button>
-          <button class="primary-btn" id="notification-save">Enregistrer</button>
+          <button class="primary-btn" id="notification-save" disabled>Enregistrer</button>
         </div>
+        <p id="push-remote" class="notification-small">Aucune programmation vérifiée.</p>
       </section>
-
       <section class="notification-card">
-        <div>
-          <h3>Message</h3>
-          <p class="notification-message-preview">« ${escapeHtml(settings.message || defaults().message)} »</p>
-        </div>
-        <button class="notification-test-btn" id="notification-test">🔔 Tester la notification</button>
+        <button class="notification-test-btn" id="notification-test" disabled>🔔 Tester l’envoi Cloudflare</button>
+        <p class="notification-small">Le test passe par les serveurs de notifications. Il est indépendant de l’interrupteur du rappel.</p>
       </section>
-
-      <section class="notification-info">
-        <strong>Fonctionnement actuel</strong>
-        <p>Le bouton de test envoie une vraie notification système. Le rappel programmé fonctionne tant que MyHub reste actif en arrière-plan. Pour garantir l’envoi lorsque l’application est complètement fermée, il faudra relier MyHub à un petit service Web Push. Aucune donnée personnelle n’a besoin d’être envoyée pour cela.</p>
+      <section class="notification-info" role="status" aria-live="polite">
+        <strong id="push-feedback-title">Configuration</strong>
+        <p id="push-feedback">Sur iPhone, ouvre MyHub depuis son icône sur l’écran d’accueil.</p>
       </section>
+      <p class="notification-small">Une connexion Internet est nécessaire pour modifier la programmation. Masquer le module ne désactive pas un rappel déjà enregistré sur Cloudflare : désactive-le et enregistre avant de masquer le module.</p>
     </section>
   `;
 
-  const enabled = container.querySelector("#notification-enabled");
-  const time = container.querySelector("#notification-time");
-  const dayInputs = [...container.querySelectorAll(".notification-days input")];
+  const $=id=>container.querySelector("#"+id);
+  const root=container.querySelector(".notification-module");
+  const enabled=$("notification-enabled"),time=$("notification-time");
+  const days=[...root.querySelectorAll(".notification-days input")];
+  const tokenInput=$("push-token"),connect=$("push-connect");
+  const activate=$("push-activate"),disconnect=$("push-disconnect");
+  const save=$("notification-save"),test=$("notification-test");
+  const status=$("push-server-status"),badge=$("push-status-badge");
+  const remote=$("push-remote"),perm=$("push-permission");
+  const feedback=$("push-feedback"),feedbackTitle=$("push-feedback-title");
+  const alive=()=>container.contains(root);
+  let token=readLocal(TOKEN_KEY),registration=null,key=null,subscription=null,registered=false,busy=false;
+  let previousEndpoint=readLocal(ENDPOINT_KEY);
 
-  function repaintDays() {
-    dayInputs.forEach(input => {
-      input.closest("label")?.classList.toggle("active", input.checked);
-    });
+  function say(title,message) {
+    if(!alive())return;
+    feedbackTitle.textContent=title;feedback.textContent=message;
   }
-
-  dayInputs.forEach(input => input.addEventListener("change", repaintDays));
-
-  container.querySelector("#notification-everyday").addEventListener("click", event => {
-    event.preventDefault();
-    dayInputs.forEach(input => input.checked = true);
+  function updateButtons() {
+    const linked=Boolean(key&&subscription&&registered);
+    connect.disabled=busy;
+    activate.disabled=busy||!key||!registration||!support()||Notification.permission==="denied";
+    save.disabled=busy||!linked;
+    test.disabled=busy||!linked;
+    disconnect.disabled=busy||!key||(!subscription&&!previousEndpoint);
+    perm.textContent=permissionText();
+    tokenInput.disabled=busy;
+  }
+  function mark(text,kind="neutral",label="Non connecté") {
+    status.textContent=text;badge.textContent=label;badge.dataset.state=kind;
+  }
+  function repaintDays() {
+    days.forEach(d=>d.closest("label")?.classList.toggle("active",d.checked));
+  }
+  days.forEach(d=>d.addEventListener("change",repaintDays));
+  $("notification-everyday").addEventListener("click",()=>{days.forEach(d=>d.checked=true);repaintDays();});
+  function formValue() {
+    const value={enabled:enabled.checked,time:time.value,days:days.filter(d=>d.checked).map(d=>Number(d.value)),message:MESSAGE};
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time))throw new Error("Choisis une heure valide.");
+    if(value.enabled&&!value.days.length)throw new Error("Choisis au moins un jour ou désactive le rappel.");
+    return value;
+  }
+  function applyRemote(reminder) {
+    if(!reminder)return;
+    enabled.checked=Boolean(reminder.enabled);
+    time.value=String(reminder.hour).padStart(2,"0")+":"+String(reminder.minute).padStart(2,"0");
+    days.forEach(d=>d.checked=Boolean(reminder.weekday_mask&(1<<((Number(d.value)+6)%7))));
     repaintDays();
-  });
-
-  container.querySelector("#notification-permission")?.addEventListener("click", async () => {
-    if (!notificationSupported()) return alert("Les notifications ne sont pas prises en charge.");
-    const result = await Notification.requestPermission();
-    if (result === "granted") {
-      alert("Notifications activées.");
-      await renderNotifications(container);
-    } else {
-      alert("L’autorisation n’a pas été accordée.");
+  }
+  async function run(fn) {
+    if(busy||!alive())return;
+    busy=true;updateButtons();
+    try{await fn();}catch(e){say("À vérifier",e?.message||"L’opération a échoué.");}
+    finally{busy=false;if(alive())updateButtons();}
+  }
+  async function removeRemote(endpoint) {
+    if(!endpoint)return;
+    try{await cloud("/api/unsubscribe",token,{endpoint});}catch(e){if(e.status!==404)throw e;}
+  }
+  async function refresh(forcedToken=token,store=false) {
+    if(!forcedToken){mark("Jeton d’accès nécessaire");return;}
+    key=null;registered=false;
+    const data=await cloud("/api/public-key",forcedToken);
+    const parsed=decodeKey(data.publicKey);
+    if(store)storeLocal(TOKEN_KEY,forcedToken);
+    token=forcedToken;key=parsed;tokenInput.value="";
+    tokenInput.placeholder="Jeton enregistré sur cet appareil";
+    mark("Jeton vérifié","good","Vérifié");
+    if(!support()){
+      say("Web Push indisponible","Sur iPhone, ajoute MyHub à l’écran d’accueil et ouvre-le depuis son icône.");
+      return;
     }
-  });
-
-  container.querySelector("#notification-save").addEventListener("click", async () => {
-    const days = dayInputs.filter(input => input.checked).map(input => Number(input.value));
-    if (!days.length) return alert("Choisis au moins un jour.");
-
-    const next = {
-      enabled: enabled.checked,
-      time: time.value || "20:30",
-      days,
-      message: settings.message || defaults().message
-    };
-
-    await saveSettings(next);
+    registration=await waitRegistration();
+    subscription=await registration.pushManager.getSubscription();
+    if(!subscription){
+      mark("Appareil à activer","neutral","À activer");
+      say("Étape suivante","Clique sur Activer les notifications sur cet appareil.");
+      return;
+    }
+    if(!sameKey(subscription,key)){
+      mark("Abonnement à renouveler","neutral","À renouveler");
+      say("Abonnement précédent","Déconnecte cet appareil, puis active-le avec les clés actuelles.");
+      return;
+    }
+    try{
+      const data=await cloud("/api/status",token,{endpoint:subscription.endpoint});
+      registered=Boolean(data.ok);
+      previousEndpoint=subscription.endpoint;storeLocal(ENDPOINT_KEY,previousEndpoint);
+      remote.textContent=remoteDescription(data.reminder);
+      applyRemote(data.reminder);
+      mark("Appareil relié à Cloudflare","good","Connecté");
+      say("Prêt","Modifie tes horaires puis enregistre, ou teste un envoi à distance.");
+    }catch(e){
+      if(e.status!==404)throw e;
+      mark("Appareil à enregistrer","neutral","À activer");
+      say("Étape suivante","Clique sur Activer pour enregistrer l’abonnement.");
+    }
+  }
+  async function persist(value) {
+    await cloud("/api/subscription",token,{subscription:subscription.toJSON(),reminder:cloudReminder(value)});
+    registered=true;
+    const old=previousEndpoint;
+    previousEndpoint=subscription.endpoint;storeLocal(ENDPOINT_KEY,previousEndpoint);
+    await saveSettings(value);
     window.dispatchEvent(new CustomEvent("myhub:data-changed"));
-    alert("Rappel MyHub enregistré.");
-  });
-
-  container.querySelector("#notification-test").addEventListener("click", async () => {
-    try {
-      if (!notificationSupported()) return alert("Les notifications ne sont pas prises en charge.");
-      if (Notification.permission !== "granted") {
-        const result = await Notification.requestPermission();
-        if (result !== "granted") return alert("Autorise les notifications pour effectuer le test.");
-      }
-      await showMyHubNotification(settings.message || defaults().message);
-    } catch (error) {
-      console.error(error);
-      alert(error?.message || "Impossible d’envoyer la notification de test.");
+    remote.textContent=remoteDescription(cloudReminder(value));
+    mark("Appareil relié à Cloudflare","good","Connecté");
+    if(old&&old!==previousEndpoint){
+      try{await removeRemote(old);}catch{say("Rappel enregistré","Le nouvel abonnement fonctionne, mais l’ancien n’a pas pu être retiré.");return;}
     }
-  });
+    say("Rappel enregistré",value.enabled?"Cloudflare a confirmé la programmation.":"Cloudflare a confirmé la désactivation.");
+  }
+  connect.addEventListener("click",()=>run(async()=>{
+    const entered=tokenInput.value.trim();
+    const candidate=entered||token;
+    if(!/^[A-Za-z0-9_-]{43}$/.test(candidate))throw new Error("Colle uniquement la valeur de MYHUB_ACCESS_TOKEN.");
+    mark("Vérification…");
+    try{await refresh(candidate,true);}catch(e){mark("Connexion non confirmée","bad","À vérifier");throw e;}
+  }));
+  activate.addEventListener("click",()=>run(async()=>{
+    const value=formValue();
+    if(!key||!registration)throw new Error("Vérifie d’abord ton jeton.");
+    if(subscription&&!sameKey(subscription,key))throw new Error("Déconnecte l’ancien abonnement avant de recommencer.");
+    // subscribe doit être lancé directement depuis le clic iOS.
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    await persist(value);
+  }));
+  save.addEventListener("click",()=>run(async()=>{await persist(formValue());}));
+  test.addEventListener("click",()=>run(async()=>{
+    let result;
+    try{result=await cloud("/api/test",token,{endpoint:subscription.endpoint});}
+    catch(e){
+      if(e.status===410){
+        // Le service a supprimé l'abonnement expiré; repartir avec une nouvelle souscription.
+        await subscription.unsubscribe().catch(()=>{});
+        subscription=await registration.pushManager.getSubscription();
+        registered=false;previousEndpoint="";storeLocal(ENDPOINT_KEY,"");
+        mark("Abonnement expiré","bad","À réactiver");
+        remote.textContent="Aucun rappel confirmé pour cet appareil.";
+      }
+      throw e;
+    }
+    if(!result.ok)throw new Error("Envoi non confirmé.");
+    say("Test accepté","Le service Web Push a accepté la notification. Vérifie sa réception sur ton iPhone.");
+  }));
+  disconnect.addEventListener("click",()=>run(async()=>{
+    if(!confirm("Arrêter les rappels Cloudflare pour cet appareil et supprimer son abonnement ?"))return;
+    for(const endpoint of new Set([subscription?.endpoint,previousEndpoint].filter(Boolean)))await removeRemote(endpoint);
+    if(subscription)await subscription.unsubscribe();
+    storeLocal(ENDPOINT_KEY,"");storeLocal(TOKEN_KEY,"");
+    subscription=null;registered=false;token="";key=null;previousEndpoint="";
+    settings={...settings,enabled:false};await saveSettings(settings);
+    enabled.checked=false;tokenInput.placeholder="Coller le jeton généré sur ton Mac";
+    mark("Appareil déconnecté");remote.textContent="Aucun rappel programmé.";
+    say("Déconnecté","Les rappels de cet appareil ont été arrêtés.");
+  }));
+
+  updateButtons();
+  if(token) {
+    await run(async()=>{try{await refresh();}catch(e){mark("Connexion non confirmée","bad","À vérifier");throw e;}});
+  }else{
+    mark("Jeton d’accès nécessaire");updateButtons();
+  }
 }
