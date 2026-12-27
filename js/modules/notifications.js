@@ -7,6 +7,7 @@ const TOKEN_KEY = "myhub.push.accessToken.v1";
 const ENDPOINT_KEY = "myhub.push.endpoint.v1";
 const WORKER = "https://myhub-notifications.louisvales.workers.dev";
 const MESSAGE = "C’est l’heure de compléter MyHub";
+const CONNECT_LABEL = "Vérifier et enregistrer le jeton";
 const DAY_LABELS = [
   {value:1,label:"Lun"},{value:2,label:"Mar"},{value:3,label:"Mer"},
   {value:4,label:"Jeu"},{value:5,label:"Ven"},{value:6,label:"Sam"},{value:0,label:"Dim"}
@@ -71,6 +72,9 @@ function cloudReminder(value) {
 }
 async function cloud(path,token,body) {
   if(!token)throw new Error("Renseigne ton jeton d’accès Cloudflare.");
+  const origin=window.location?.origin;
+  if(origin&&origin!=="https://msv2dw5mh4-pixel.github.io")
+    throw new Error("Cette adresse MyHub n’est pas autorisée par le Worker. Ouvre MyHub depuis son adresse GitHub Pages habituelle.");
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),15000);
   try{
@@ -141,9 +145,10 @@ export async function renderNotifications(container) {
         </div>
         <div class="field">
           <label for="push-token">Jeton d’accès (MYHUB_ACCESS_TOKEN)</label>
-          <input id="push-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coller le jeton généré sur ton Mac">
+          <input id="push-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="push-connect-feedback" placeholder="Coller le jeton généré sur ton Mac">
         </div>
-        <button class="primary-btn" id="push-connect">Vérifier et enregistrer le jeton</button>
+        <button type="button" class="primary-btn" id="push-connect">${CONNECT_LABEL}</button>
+        <div class="push-connect-feedback" id="push-connect-feedback" role="status" aria-live="polite">Saisis ton jeton puis appuie sur Vérifier.</div>
         <p class="notification-small">Le jeton reste sur cet appareil et ne figure pas dans les sauvegardes. Ne colle pas la clé VAPID privée.</p>
         <div class="notification-status"><div><span>Autorisation système</span><strong id="push-permission">${permissionText()}</strong></div></div>
         <button class="primary-btn" id="push-activate" disabled>Activer les notifications sur cet appareil</button>
@@ -188,6 +193,7 @@ export async function renderNotifications(container) {
   const status=$("push-server-status"),badge=$("push-status-badge");
   const remote=$("push-remote"),perm=$("push-permission");
   const feedback=$("push-feedback"),feedbackTitle=$("push-feedback-title");
+  const connectionFeedback=$("push-connect-feedback");
   const alive=()=>container.contains(root);
   let token=readLocal(TOKEN_KEY),registration=null,key=null,subscription=null,registered=false,busy=false;
   let previousEndpoint=readLocal(ENDPOINT_KEY);
@@ -195,6 +201,11 @@ export async function renderNotifications(container) {
   function say(title,message) {
     if(!alive())return;
     feedbackTitle.textContent=title;feedback.textContent=message;
+  }
+  function showConnectionFeedback(message,kind="neutral") {
+    if(!alive())return;
+    connectionFeedback.textContent=message;
+    connectionFeedback.dataset.state=kind;
   }
   function updateButtons() {
     const linked=Boolean(key&&subscription&&registered);
@@ -229,8 +240,8 @@ export async function renderNotifications(container) {
   }
   async function run(fn) {
     if(busy||!alive())return;
-    busy=true;updateButtons();
-    try{await fn();}catch(e){say("À vérifier",e?.message||"L’opération a échoué.");}
+    busy=true;
+    try{updateButtons();await fn();}catch(e){say("À vérifier",e?.message||"L’opération a échoué.");}
     finally{busy=false;if(alive())updateButtons();}
   }
   async function removeRemote(endpoint) {
@@ -246,6 +257,7 @@ export async function renderNotifications(container) {
     token=forcedToken;key=parsed;tokenInput.value="";
     tokenInput.placeholder="Jeton enregistré sur cet appareil";
     mark("Jeton vérifié","good","Vérifié");
+    showConnectionFeedback("Jeton vérifié et connexion Cloudflare confirmée.","good");
     if(!support()){
       say("Web Push indisponible","Sur iPhone, ajoute MyHub à l’écran d’accueil et ouvre-le depuis son icône.");
       return;
@@ -290,13 +302,41 @@ export async function renderNotifications(container) {
     }
     say("Rappel enregistré",value.enabled?"Cloudflare a confirmé la programmation.":"Cloudflare a confirmé la désactivation.");
   }
-  connect.addEventListener("click",()=>run(async()=>{
-    const entered=tokenInput.value.trim();
+  async function checkConnection(event) {
+    event?.preventDefault();
+    if(busy||!alive())return;
+    // Accepte aussi une ligne entière copiée depuis le terminal.
+    const entered=tokenInput.value.trim().replace(/^MYHUB_ACCESS_TOKEN\s*=\s*/i,"").trim();
     const candidate=entered||token;
-    if(!/^[A-Za-z0-9_-]{43}$/.test(candidate))throw new Error("Colle uniquement la valeur de MYHUB_ACCESS_TOKEN.");
-    mark("Vérification…");
-    try{await refresh(candidate,true);}catch(e){mark("Connexion non confirmée","bad","À vérifier");throw e;}
-  }));
+    if(!candidate||! /^[A-Za-z0-9_-]{43}$/.test(candidate)){
+      const message=candidate?"Le jeton doit contenir 43 caractères. Colle MYHUB_ACCESS_TOKEN, pas une clé VAPID.":"Le champ est vide. Colle ton jeton MYHUB_ACCESS_TOKEN.";
+      showConnectionFeedback(message,"bad");
+      mark("Jeton à renseigner","bad","À vérifier");
+      say("À vérifier",message);
+      return;
+    }
+    tokenInput.blur();
+    connect.textContent="Vérification en cours…";
+    showConnectionFeedback("Connexion au serveur Cloudflare…");
+    mark("Vérification…","neutral","En cours");
+    await run(async()=>{
+      try{
+        await refresh(candidate,true);
+        if(registered)showConnectionFeedback("Appareil connecté. Tu peux tester les notifications.","good");
+        else if(key&&registration)showConnectionFeedback("Jeton accepté. Appuie sur Activer les notifications.","good");
+      }catch(e){
+        const message=e?.message||"Connexion impossible.";
+        if(!key)mark("Connexion non confirmée","bad","À vérifier");
+        showConnectionFeedback(message,"bad");
+        throw e;
+      }
+    });
+    if(alive())connect.textContent=CONNECT_LABEL;
+  }
+  connect.addEventListener("click",checkConnection);
+  tokenInput.addEventListener("keydown",event=>{
+    if(event.key==="Enter")checkConnection(event);
+  });
   activate.addEventListener("click",()=>run(async()=>{
     const value=formValue();
     if(!key||!registration)throw new Error("Vérifie d’abord ton jeton.");
@@ -332,12 +372,20 @@ export async function renderNotifications(container) {
     settings={...settings,enabled:false};await saveSettings(settings);
     enabled.checked=false;tokenInput.placeholder="Coller le jeton généré sur ton Mac";
     mark("Appareil déconnecté");remote.textContent="Aucun rappel programmé.";
+    showConnectionFeedback("Saisis ton jeton pour reconnecter cet appareil.");
     say("Déconnecté","Les rappels de cet appareil ont été arrêtés.");
   }));
 
   updateButtons();
   if(token) {
-    await run(async()=>{try{await refresh();}catch(e){mark("Connexion non confirmée","bad","À vérifier");throw e;}});
+    connect.textContent="Vérification en cours…";
+    showConnectionFeedback("Vérification du jeton enregistré…");
+    await run(async()=>{try{await refresh();}catch(e){
+      if(!key)mark("Connexion non confirmée","bad","À vérifier");
+      showConnectionFeedback(e?.message||"Connexion impossible.","bad");
+      throw e;
+    }});
+    if(alive())connect.textContent=CONNECT_LABEL;
   }else{
     mark("Jeton d’accès nécessaire");updateButtons();
   }

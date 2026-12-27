@@ -1,4 +1,4 @@
-const CACHE = "myhub-v33-10-web-push";
+const CACHE = "myhub-v33-10-1-push-feedback";
 
 const ASSETS = [
   "./",

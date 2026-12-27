@@ -1,3 +1,7 @@
+# MyHub V33.10.1 — Validation du jeton
+
+Feedback directement sous le bouton, format complet ou valeur seule acceptés, progression visible, touche Entrée. Aucune modification du schéma IndexedDB ou du Worker.
+
 # MyHub V33.10 — Notifications Cloudflare & sauvegardes
 
 Activer le module Rappel MyHub, ouvrir depuis l’icône iPhone, saisir uniquement MYHUB_ACCESS_TOKEN, vérifier le jeton, choisir l’heure et les jours, activer les notifications, puis lancer un test Cloudflare. Le rappel automatique nécessite un interrupteur actif et un enregistrement confirmé. Le jeton reste dans localStorage de l’appareil et n’est pas inclus dans les exports IndexedDB. Toutes les autres données restent locales. Cloudflare conserve uniquement les abonnements Web Push et leur programmation. L’ancien minuteur local est supprimé. Masquer le module ne coupe pas un rappel serveur : désactiver et enregistrer avant de le masquer. La base IndexedDB et son schéma ne changent pas. Les sauvegardes manuelles utilisent le nom Save My Hub - JJ-MM-AAAA.json ; les sauvegardes de sécurité avant restauration gardent leur nom distinct.

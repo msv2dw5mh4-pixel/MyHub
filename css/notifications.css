@@ -24,3 +24,10 @@
 .notification-switch input:focus-visible+span{outline:2px solid currentColor;outline-offset:3px}
 .notification-info{font-size:12px;line-height:1.5}
 .notification-info strong,.notification-info p{font-size:12px;line-height:1.5}
+
+/* V33.10.1 — feedback immédiatement visible sous le bouton */
+.push-connect-feedback{padding:10px 12px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);border-radius:11px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.push-connect-feedback[data-state="bad"]{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.push-connect-feedback[data-state="good"]{background:#dcfce7;color:#166534;border-color:#86efac}
+#push-connect{min-height:48px;touch-action:manipulation;cursor:pointer;white-space:normal}
+#push-connect:disabled{cursor:wait}

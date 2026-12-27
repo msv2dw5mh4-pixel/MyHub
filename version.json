@@ -1,6 +1,6 @@
 {
-  "version": "V33.10",
+  "version": "V33.10.1",
   "date": "27 décembre 2026",
-  "title": "Notifications Cloudflare & sauvegardes",
-  "summary": "Rappels à distance, test Web Push et nouveau nom de sauvegarde."
+  "title": "Notifications — Validation du jeton",
+  "summary": "Le bouton de connexion affiche désormais immédiatement l’état de validation et les erreurs."
 }
