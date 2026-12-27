@@ -1,4 +1,4 @@
-const CACHE = "myhub-v33-10-1-push-feedback";
+const CACHE = "myhub-v34-0-center";
 
 const ASSETS = [
   "./",
@@ -27,6 +27,7 @@ const ASSETS = [
   "./css/timeclock.css",
   "./js/app.js",
   "./js/core/db.js",
+  "./js/core/notification_center.js",
   "./js/core/version.js",
   "./js/core/theme.js",
   "./js/core/updater.js",
@@ -70,6 +71,7 @@ const ASSETS = [
   "./js/modules/shopping.js",
   "./js/modules/rental.js",
   "./js/modules/notifications.js",
+  "./js/modules/notification_center.js",
   "./js/modules/timeclock.js",
   "./manifest.webmanifest",
   "./assets/icons/icon-192.svg",

@@ -54,7 +54,7 @@ const routes = {
   meals: { title: "Repas", render: renderMeals },
   shopping: { title: "Courses", render: renderShopping },
   rental: { title: "Location", render: renderRental },
-  notifications: { title: "Rappel MyHub", render: renderNotifications },
+  notifications: { title: "Notifications", render: renderNotifications },
   timeclock: { title: "Badgeuse", render: renderTimeclock },
   tasks: { title: "Tâches", render: renderTasks },
   stock: { title: "Stock", render: renderStock },
@@ -321,17 +321,17 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForServiceWorker) return;
-    if (sessionStorage.getItem("myhub-sw-reloaded-v33.10.1") === "1") return;
+    if (sessionStorage.getItem("myhub-sw-reloaded-v34.0") === "1") return;
 
     reloadingForServiceWorker = true;
-    sessionStorage.setItem("myhub-sw-reloaded-v33.10.1", "1");
+    sessionStorage.setItem("myhub-sw-reloaded-v34.0", "1");
     window.location.reload();
   });
 
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./service-worker.js?v=33.10.1",
+        "./service-worker.js?v=34.0",
         { updateViaCache: "none" }
       );
 
@@ -343,6 +343,7 @@ if ("serviceWorker" in navigator) {
 }
 
 initTheme();
+startMyHubReminderScheduler();
 
 (async () => {
   try {
@@ -350,7 +351,6 @@ initTheme();
     await runDataIntegrityRepair();
     const activation = await getModuleActivationState();
     const active = new Set(activation.activeIds);
-    if (active.has("notifications")) startMyHubReminderScheduler();
     if (active.has("objectives")) await syncRecurringObjectiveTasks(7);
     if (active.has("maintenance")) await syncMaintenanceTasks();
     if (active.has("documents")) await syncDocumentTasks();

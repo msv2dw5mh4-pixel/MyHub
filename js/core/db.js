@@ -105,10 +105,18 @@ export async function getOne(storeName, key) {
   });
 }
 
+// Les notifications sont recalculées après validation de la transaction.
+const NOTIFICATION_STORES = new Set(["settings","tasks","moduleData","sportPlanSessions","sportTrainingPlans","objectives","maintenanceAssets","maintenancePlans","people"]);
+function notificationCommit(tx,storeName) {
+  if(typeof window!=="undefined" && (storeName==="*"||NOTIFICATION_STORES.has(storeName)))
+    tx.addEventListener("complete",()=>window.dispatchEvent(new CustomEvent("myhub:notification-data-changed")));
+}
+
 export async function putOne(storeName, value) {
   const db = await getDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
+    notificationCommit(tx,storeName);
     const req = tx.objectStore(storeName).put(value);
     req.onsuccess = () => resolve(value);
     req.onerror = () => reject(req.error);
@@ -119,6 +127,7 @@ export async function deleteOne(storeName, key) {
   const db = await getDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
+    notificationCommit(tx,storeName);
     const req = tx.objectStore(storeName).delete(key);
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
@@ -129,6 +138,7 @@ export async function clearStore(storeName) {
   const db = await getDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
+    notificationCommit(tx,storeName);
     const req = tx.objectStore(storeName).clear();
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
@@ -252,6 +262,7 @@ export async function importDatabase(payload, options = {}) {
 
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeNames, "readwrite");
+    notificationCommit(tx,"*");
     let written = 0;
 
     tx.oncomplete = () => resolve({ mode, written });

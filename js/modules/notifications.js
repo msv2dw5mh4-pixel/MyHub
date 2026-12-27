@@ -1,3 +1,5 @@
+import { renderCenter } from "./notification_center.js";
+import { startCenterSync, scheduleCenterSync } from "../core/notification_center.js";
 import { getOne, putOne } from "../core/db.js";
 import { escapeHtml } from "../core/ui.js";
 
@@ -109,7 +111,7 @@ function waitRegistration() {
 
 // L'ancien minuteur local est volontairement supprimé : un seul expéditeur,
 // Cloudflare, évite les rappels en double lorsque MyHub est ouvert.
-export function startMyHubReminderScheduler() {}
+export function startMyHubReminderScheduler() {startCenterSync();}
 export async function clearMyHubBadge() {
   try{if("clearAppBadge" in navigator)await navigator.clearAppBadge();}catch{}
 }
@@ -179,7 +181,8 @@ export async function renderNotifications(container) {
         <strong id="push-feedback-title">Configuration</strong>
         <p id="push-feedback">Sur iPhone, ouvre MyHub depuis son icône sur l’écran d’accueil.</p>
       </section>
-      <p class="notification-small">Une connexion Internet est nécessaire pour modifier la programmation. Masquer le module ne désactive pas un rappel déjà enregistré sur Cloudflare : désactive-le et enregistre avant de masquer le module.</p>
+      <div id="notification-center"></div>
+      <p class="notification-small">Une connexion Internet est nécessaire pour modifier la programmation. Masquer le module ne désactive pas un rappel déjà enregistré sur Cloudflare : désactive le rappel général et les catégories, puis enregistre avant de masquer le module.</p>
     </section>
   `;
 
@@ -278,6 +281,7 @@ export async function renderNotifications(container) {
       const data=await cloud("/api/status",token,{endpoint:subscription.endpoint});
       registered=Boolean(data.ok);
       previousEndpoint=subscription.endpoint;storeLocal(ENDPOINT_KEY,previousEndpoint);
+      scheduleCenterSync();
       remote.textContent=remoteDescription(data.reminder);
       applyRemote(data.reminder);
       mark("Appareil relié à Cloudflare","good","Connecté");
@@ -376,6 +380,7 @@ export async function renderNotifications(container) {
     say("Déconnecté","Les rappels de cet appareil ont été arrêtés.");
   }));
 
+  await renderCenter($("notification-center"));
   updateButtons();
   if(token) {
     connect.textContent="Vérification en cours…";

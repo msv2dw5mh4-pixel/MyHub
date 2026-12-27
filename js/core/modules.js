@@ -14,7 +14,7 @@ export const moduleGroups = [
 export const modules = [
   { id: "tasks", name: "Tâches", icon: "✓", route: "tasks", group: "organiser", order: 10, core: true, defaultActive: true, description: "Actions concrètes, échéances, priorités et liens avec le reste de MyHub." },
   { id: "planning", name: "Planning", icon: "📅", route: "planning", group: "organiser", order: 20, defaultActive: false, description: "Agenda quotidien, semaine, mois et événements personnels." },
-  { id: "notifications", name: "Rappel MyHub", icon: "🔔", route: "notifications", group: "organiser", order: 25, defaultActive: false, description: "Choisir les jours et l’heure du rappel MyHub." },
+  { id: "notifications", name: "Notifications", icon: "🔔", route: "notifications", group: "organiser", order: 25, defaultActive: false, description: "Configurer les rappels MyHub, Tracker et des autres modules." },
   { id: "objectives", name: "Objectifs", icon: "🎯", route: "objectives", group: "organiser", order: 30, defaultActive: false, description: "Objectifs, prochaines actions, jalons, échéances et progression." },
   { id: "projects", name: "Projets", icon: "🏠", route: "projects", group: "organiser", order: 40, defaultActive: false, description: "Gros projets regroupant tâches, budget, planning et documents." },
 

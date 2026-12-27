@@ -31,3 +31,24 @@
 .push-connect-feedback[data-state="good"]{background:#dcfce7;color:#166534;border-color:#86efac}
 #push-connect{min-height:48px;touch-action:manipulation;cursor:pointer;white-space:normal}
 #push-connect:disabled{cursor:wait}
+
+/* V34 — centre de notifications, compatible avec les deux thèmes. */
+#notification-center{display:grid;gap:12px;min-width:0}
+.center-heading h2{margin:8px 0 4px;font-size:19px;color:var(--text)}
+.center-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.center-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.center-card{min-width:0;align-content:start;color:var(--text)}
+.center-card-head{display:flex;align-items:center;gap:10px;min-width:0}
+.center-card-head>div{flex:1;min-width:0}
+.center-card-head h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.center-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:var(--surface-soft);color:var(--text);font-size:18px}
+.center-fields{display:grid;gap:12px}
+.center-fields[hidden],#nc-tracker-second-fields[hidden]{display:none!important}
+.center-fields input[type=time],.center-fields input[type=number]{font-size:16px;min-height:44px;width:100%;box-sizing:border-box;color:var(--text)}
+.center-check{display:flex;align-items:center;gap:10px;min-height:32px;font-size:13px;color:var(--text)}
+.center-check input[type=checkbox]{appearance:auto;width:20px;height:20px;flex:0 0 20px;accent-color:#258d53;margin:0}
+.center-status{padding:10px 12px;border:1px solid var(--border);border-radius:11px;color:var(--text);background:var(--surface-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.center-status[data-state=ok]{color:#166534;background:#dcfce7;border-color:#86efac}
+.center-status[data-state=error]{color:#991b1b;background:#fee2e2;border-color:#fca5a5}
+.center-save button{min-height:44px;white-space:normal}
+@media(max-width:680px){.center-grid{grid-template-columns:1fr}}

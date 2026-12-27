@@ -1,6 +1,6 @@
 {
-  "version": "V33.10.1",
+  "version": "V34.0",
   "date": "27 décembre 2026",
-  "title": "Notifications — Validation du jeton",
-  "summary": "Le bouton de connexion affiche désormais immédiatement l’état de validation et les erreurs."
+  "title": "Centre de notifications",
+  "summary": "Rappels Cloudflare indépendants par module et jusqu’à deux rappels Tracker par jour."
 }

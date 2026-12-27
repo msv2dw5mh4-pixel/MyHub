@@ -1,3 +1,13 @@
+# MyHub V34.0 — Centre de notifications
+
+Le Worker Cloudflare V34 doit être déjà installé (table notification_rules et déclencheur planifié). Aucun changement du Worker n'est nécessaire si le test Cloudflare fonctionne et le Worker V34 a été déployé. Aucun changement de schéma IndexedDB (version 21) ; le rappel général et le jeton local sont conservés.
+
+Dans Notifications, activer les catégories souhaitées puis enregistrer. Elles sont désactivées par défaut. Les horaires sont en heure de Paris. Les tâches ouvertes à échéance datée reçoivent un rappel par tâche : préavis, jour même, puis chaque jour de retard, selon les options. Les modules masqués (hors centre lui-même) sont suspendus. Une tâche générée par un autre module peut recevoir à la fois un rappel de tâche et un rappel spécialisé. Le sport concerne les séances des programmes planifiés ; la badgeuse rappelle uniquement les journées ouvertes à l’heure choisie ; les anniversaires suivent le préavis de la fiche. Le Tracker permet deux horaires distincts quotidiens. La sauvegarde suit le délai dans Réglages, 14 jours par défaut.
+
+Le planning des échéances est recalculé en ouverture, après les écritures locales, en retour de connexion et une fois par minute en premier plan. Cloudflare conserve les messages, dates, horaires, identifiants pseudonymisés et abonnements nécessaires, dont les noms complets de tâches si activés, et les noms d’autres modules si explicitement sélectionnés. Les fichiers de sauvegarde et le reste de la base ne sont pas envoyés. Les règles datées expirent après 30 jours sans synchronisation ; celles du Tracker persistent. Toute modification hors ligne nécessite une nouvelle synchronisation avant effet. Masquer le centre ne désactive pas les rappels. Le serveur déduplique chaque règle par date et limite le débit ; il ne garantit pas la livraison iOS.
+
+Tests automatisés : construction des huit catégories, annulation et changements de date, confidentialité, identifiants stables, ancien flux de connexion et test, compatibilité du Worker. Essai iPhone réel à effectuer.
+
 # MyHub V33.10.1 — Validation du jeton
 
 Feedback directement sous le bouton, format complet ou valeur seule acceptés, progression visible, touche Entrée. Aucune modification du schéma IndexedDB ou du Worker.

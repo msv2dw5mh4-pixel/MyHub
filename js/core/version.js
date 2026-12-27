@@ -1,13 +1,14 @@
-export const APP_VERSION = "V33.10.1";
+export const APP_VERSION = "V34.0";
 export const RELEASE_INFO = {
-  "version": "V33.10.1",
+  "version": "V34.0",
   "date": "27 décembre 2026",
-  "title": "Notifications — Validation du jeton",
-  "summary": "Le bouton de connexion affiche désormais immédiatement l’état de validation et les erreurs.",
+  "title": "Centre de notifications",
+  "summary": "Rappels Cloudflare indépendants par module et jusqu’à deux rappels Tracker par jour.",
   "details": [
-    "Retour visible immédiatement sous le bouton, même lorsque le jeton est vide ou invalide.",
-    "Acceptation de la ligne complète MYHUB_ACCESS_TOKEN=… ou de sa seule valeur.",
-    "Indicateur de vérification pendant la requête ; prise en charge de la touche Entrée.",
-    "Données et paramètres existants conservés."
+    "Tâches : rappel individuel avec intitulé complet, préavis, échéance et retard.",
+    "Badgeuse, Sport, Objectifs, Entretien, Personnes et Sauvegardes : rappels configurables.",
+    "Tracker : un ou deux rappels quotidiens.",
+    "Synchronisation après modifications locales et retour en ligne. Rappel général conservé.",
+    "Aucune migration de la base locale ; nouvelles catégories désactivées par défaut."
   ]
 };
