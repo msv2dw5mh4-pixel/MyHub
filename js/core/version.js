@@ -1,14 +1,12 @@
-export const APP_VERSION = "V35.0";
+export const APP_VERSION = "V35.1";
 export const RELEASE_INFO = {
-  "version": "V35.0",
+  "version": "V35.1",
   "date": "27 décembre 2026",
-  "title": "Construction Arc",
-  "summary": "Vision annuelle, roue de vie mensuelle, calendrier de régularité et bilans automatiques.",
+  "title": "MyHub Minimal",
+  "summary": "Charte graphique commune, couleurs par module et widgets harmonisés.",
   "details": [
-    "Nouveau module facultatif Construction Arc, à activer dans Modules.",
-    "Vision par année et huit domaines reliés aux objectifs/projets existants.",
-    "Roue de vie mensuelle, calendrier annuel et bilans semaine/mois.",
-    "Widget Construction Arc disponible dans le catalogue.",
-    "Données locales, sauvegardes, notifications et disposition existante conservées."
+    "Palette individuelle des 21 modules, en clair et sombre.",
+    "Cartes et widgets aux surfaces neutres, accents harmonisés.",
+    "Logique métier et stockage local inchangés."
   ]
 };

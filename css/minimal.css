@@ -1,0 +1,103 @@
+/* MyHub Minimal V35.1 — shared visual tokens; no storage changes. */
+html[data-theme="light"][data-route="tasks"]{--accent:#2563eb;--accent-2:#2563eb;--accent-soft:rgba(37,99,235,.13)}
+html[data-theme="light"] :is(.module-tone-tasks,.dw-tone-tasks){--module-accent:37,99,235;--dw-tone:37,99,235}
+html[data-theme="dark"][data-route="tasks"]{--accent:#83a6f4;--accent-2:#83a6f4;--accent-soft:rgba(131,166,244,.13)}
+html[data-theme="dark"] :is(.module-tone-tasks,.dw-tone-tasks){--module-accent:131,166,244;--dw-tone:131,166,244}
+html[data-theme="light"][data-route="tracker"]{--accent:#16804a;--accent-2:#16804a;--accent-soft:rgba(22,128,74,.13)}
+html[data-theme="light"] :is(.module-tone-tracker,.dw-tone-tracker){--module-accent:22,128,74;--dw-tone:22,128,74}
+html[data-theme="dark"][data-route="tracker"]{--accent:#7ab798;--accent-2:#7ab798;--accent-soft:rgba(122,183,152,.13)}
+html[data-theme="dark"] :is(.module-tone-tracker,.dw-tone-tracker){--module-accent:122,183,152;--dw-tone:122,183,152}
+html[data-theme="light"][data-route="sport"]{--accent:#087e8b;--accent-2:#087e8b;--accent-soft:rgba(8,126,139,.13)}
+html[data-theme="light"] :is(.module-tone-sport,.dw-tone-sport){--module-accent:8,126,139;--dw-tone:8,126,139}
+html[data-theme="dark"][data-route="sport"]{--accent:#72b5bd;--accent-2:#72b5bd;--accent-soft:rgba(114,181,189,.13)}
+html[data-theme="dark"] :is(.module-tone-sport,.dw-tone-sport){--module-accent:114,181,189;--dw-tone:114,181,189}
+html[data-theme="light"][data-route="timeclock"]{--accent:#a65b12;--accent-2:#a65b12;--accent-soft:rgba(166,91,18,.13)}
+html[data-theme="light"] :is(.module-tone-timeclock,.dw-tone-timeclock){--module-accent:166,91,18;--dw-tone:166,91,18}
+html[data-theme="dark"][data-route="timeclock"]{--accent:#cca278;--accent-2:#cca278;--accent-soft:rgba(204,162,120,.13)}
+html[data-theme="dark"] :is(.module-tone-timeclock,.dw-tone-timeclock){--module-accent:204,162,120;--dw-tone:204,162,120}
+html[data-theme="light"][data-route="planning"]{--accent:#7545b8;--accent-2:#7545b8;--accent-soft:rgba(117,69,184,.13)}
+html[data-theme="light"] :is(.module-tone-planning,.dw-tone-planning){--module-accent:117,69,184;--dw-tone:117,69,184}
+html[data-theme="dark"][data-route="planning"]{--accent:#b095d7;--accent-2:#b095d7;--accent-soft:rgba(176,149,215,.13)}
+html[data-theme="dark"] :is(.module-tone-planning,.dw-tone-planning){--module-accent:176,149,215;--dw-tone:176,149,215}
+html[data-theme="light"][data-route="objectives"]{--accent:#4d65b8;--accent-2:#4d65b8;--accent-soft:rgba(77,101,184,.13)}
+html[data-theme="light"] :is(.module-tone-objectives,.dw-tone-objectives){--module-accent:77,101,184;--dw-tone:77,101,184}
+html[data-theme="dark"][data-route="objectives"]{--accent:#9aa7d7;--accent-2:#9aa7d7;--accent-soft:rgba(154,167,215,.13)}
+html[data-theme="dark"] :is(.module-tone-objectives,.dw-tone-objectives){--module-accent:154,167,215;--dw-tone:154,167,215}
+html[data-theme="light"][data-route="projects"]{--accent:#a34b77;--accent-2:#a34b77;--accent-soft:rgba(163,75,119,.13)}
+html[data-theme="light"] :is(.module-tone-projects,.dw-tone-projects){--module-accent:163,75,119;--dw-tone:163,75,119}
+html[data-theme="dark"][data-route="projects"]{--accent:#cb98b1;--accent-2:#cb98b1;--accent-soft:rgba(203,152,177,.13)}
+html[data-theme="dark"] :is(.module-tone-projects,.dw-tone-projects){--module-accent:203,152,177;--dw-tone:203,152,177}
+html[data-theme="light"][data-route="construction"]{--accent:#786026;--accent-2:#786026;--accent-soft:rgba(120,96,38,.13)}
+html[data-theme="light"] :is(.module-tone-construction,.dw-tone-construction){--module-accent:120,96,38;--dw-tone:120,96,38}
+html[data-theme="dark"][data-route="construction"]{--accent:#b2a483;--accent-2:#b2a483;--accent-soft:rgba(178,164,131,.13)}
+html[data-theme="dark"] :is(.module-tone-construction,.dw-tone-construction){--module-accent:178,164,131;--dw-tone:178,164,131}
+html[data-theme="light"][data-route="budget"]{--accent:#08765e;--accent-2:#08765e;--accent-soft:rgba(8,118,94,.13)}
+html[data-theme="light"] :is(.module-tone-budget,.dw-tone-budget){--module-accent:8,118,94;--dw-tone:8,118,94}
+html[data-theme="dark"][data-route="budget"]{--accent:#72b1a3;--accent-2:#72b1a3;--accent-soft:rgba(114,177,163,.13)}
+html[data-theme="dark"] :is(.module-tone-budget,.dw-tone-budget){--module-accent:114,177,163;--dw-tone:114,177,163}
+html[data-theme="light"][data-route="people"]{--accent:#b74761;--accent-2:#b74761;--accent-soft:rgba(183,71,97,.13)}
+html[data-theme="light"] :is(.module-tone-people,.dw-tone-people){--module-accent:183,71,97;--dw-tone:183,71,97}
+html[data-theme="dark"][data-route="people"]{--accent:#d696a5;--accent-2:#d696a5;--accent-soft:rgba(214,150,165,.13)}
+html[data-theme="dark"] :is(.module-tone-people,.dw-tone-people){--module-accent:214,150,165;--dw-tone:214,150,165}
+html[data-theme="light"][data-route="maintenance"]{--accent:#52677e;--accent-2:#52677e;--accent-soft:rgba(82,103,126,.13)}
+html[data-theme="light"] :is(.module-tone-maintenance,.dw-tone-maintenance){--module-accent:82,103,126;--dw-tone:82,103,126}
+html[data-theme="dark"][data-route="maintenance"]{--accent:#9ca8b5;--accent-2:#9ca8b5;--accent-soft:rgba(156,168,181,.13)}
+html[data-theme="dark"] :is(.module-tone-maintenance,.dw-tone-maintenance){--module-accent:156,168,181;--dw-tone:156,168,181}
+html[data-theme="light"][data-route="documents"]{--accent:#5355a6;--accent-2:#5355a6;--accent-soft:rgba(83,85,166,.13)}
+html[data-theme="light"] :is(.module-tone-documents,.dw-tone-documents){--module-accent:83,85,166;--dw-tone:83,85,166}
+html[data-theme="dark"][data-route="documents"]{--accent:#9d9ecc;--accent-2:#9d9ecc;--accent-soft:rgba(157,158,204,.13)}
+html[data-theme="dark"] :is(.module-tone-documents,.dw-tone-documents){--module-accent:157,158,204;--dw-tone:157,158,204}
+html[data-theme="light"][data-route="meals"]{--accent:#b45326;--accent-2:#b45326;--accent-soft:rgba(180,83,38,.13)}
+html[data-theme="light"] :is(.module-tone-meals,.dw-tone-meals){--module-accent:180,83,38;--dw-tone:180,83,38}
+html[data-theme="dark"][data-route="meals"]{--accent:#d49d83;--accent-2:#d49d83;--accent-soft:rgba(212,157,131,.13)}
+html[data-theme="dark"] :is(.module-tone-meals,.dw-tone-meals){--module-accent:212,157,131;--dw-tone:212,157,131}
+html[data-theme="light"][data-route="shopping"]{--accent:#08759e;--accent-2:#08759e;--accent-soft:rgba(8,117,158,.13)}
+html[data-theme="light"] :is(.module-tone-shopping,.dw-tone-shopping){--module-accent:8,117,158;--dw-tone:8,117,158}
+html[data-theme="dark"][data-route="shopping"]{--accent:#72b0c8;--accent-2:#72b0c8;--accent-soft:rgba(114,176,200,.13)}
+html[data-theme="dark"] :is(.module-tone-shopping,.dw-tone-shopping){--module-accent:114,176,200;--dw-tone:114,176,200}
+html[data-theme="light"][data-route="living"]{--accent:#507b36;--accent-2:#507b36;--accent-soft:rgba(80,123,54,.13)}
+html[data-theme="light"] :is(.module-tone-living,.dw-tone-living){--module-accent:80,123,54;--dw-tone:80,123,54}
+html[data-theme="dark"][data-route="living"]{--accent:#9bb48c;--accent-2:#9bb48c;--accent-soft:rgba(155,180,140,.13)}
+html[data-theme="dark"] :is(.module-tone-living,.dw-tone-living){--module-accent:155,180,140;--dw-tone:155,180,140}
+html[data-theme="light"][data-route="learning"]{--accent:#7654a0;--accent-2:#7654a0;--accent-soft:rgba(118,84,160,.13)}
+html[data-theme="light"] :is(.module-tone-learning,.dw-tone-learning){--module-accent:118,84,160;--dw-tone:118,84,160}
+html[data-theme="dark"][data-route="learning"]{--accent:#b19ec9;--accent-2:#b19ec9;--accent-soft:rgba(177,158,201,.13)}
+html[data-theme="dark"] :is(.module-tone-learning,.dw-tone-learning){--module-accent:177,158,201;--dw-tone:177,158,201}
+html[data-theme="light"][data-route="ideas"]{--accent:#946500;--accent-2:#946500;--accent-soft:rgba(148,101,0,.13)}
+html[data-theme="light"] :is(.module-tone-ideas,.dw-tone-ideas){--module-accent:148,101,0;--dw-tone:148,101,0}
+html[data-theme="dark"][data-route="ideas"]{--accent:#c2a76e;--accent-2:#c2a76e;--accent-soft:rgba(194,167,110,.13)}
+html[data-theme="dark"] :is(.module-tone-ideas,.dw-tone-ideas){--module-accent:194,167,110;--dw-tone:194,167,110}
+html[data-theme="light"][data-route="stock"]{--accent:#536d91;--accent-2:#536d91;--accent-soft:rgba(83,109,145,.13)}
+html[data-theme="light"] :is(.module-tone-stock,.dw-tone-stock){--module-accent:83,109,145;--dw-tone:83,109,145}
+html[data-theme="dark"][data-route="stock"]{--accent:#9dacc0;--accent-2:#9dacc0;--accent-soft:rgba(157,172,192,.13)}
+html[data-theme="dark"] :is(.module-tone-stock,.dw-tone-stock){--module-accent:157,172,192;--dw-tone:157,172,192}
+html[data-theme="light"][data-route="rental"]{--accent:#247a78;--accent-2:#247a78;--accent-soft:rgba(36,122,120,.13)}
+html[data-theme="light"] :is(.module-tone-rental,.dw-tone-rental){--module-accent:36,122,120;--dw-tone:36,122,120}
+html[data-theme="dark"][data-route="rental"]{--accent:#82b3b2;--accent-2:#82b3b2;--accent-soft:rgba(130,179,178,.13)}
+html[data-theme="dark"] :is(.module-tone-rental,.dw-tone-rental){--module-accent:130,179,178;--dw-tone:130,179,178}
+html[data-theme="light"][data-route="notifications"]{--accent:#a24a92;--accent-2:#a24a92;--accent-soft:rgba(162,74,146,.13)}
+html[data-theme="light"] :is(.module-tone-notifications,.dw-tone-notifications){--module-accent:162,74,146;--dw-tone:162,74,146}
+html[data-theme="dark"][data-route="notifications"]{--accent:#ca98c1;--accent-2:#ca98c1;--accent-soft:rgba(202,152,193,.13)}
+html[data-theme="dark"] :is(.module-tone-notifications,.dw-tone-notifications){--module-accent:202,152,193;--dw-tone:202,152,193}
+html[data-theme="light"][data-route="stats"]{--accent:#4964a0;--accent-2:#4964a0;--accent-soft:rgba(73,100,160,.13)}
+html[data-theme="light"] :is(.module-tone-stats,.dw-tone-stats){--module-accent:73,100,160;--dw-tone:73,100,160}
+html[data-theme="dark"][data-route="stats"]{--accent:#97a7c9;--accent-2:#97a7c9;--accent-soft:rgba(151,167,201,.13)}
+html[data-theme="dark"] :is(.module-tone-stats,.dw-tone-stats){--module-accent:151,167,201;--dw-tone:151,167,201}
+html[data-theme="light"]{--app-bg:#f5f6f8;--bg:#f5f6f8;--surface:#fff;--surface-soft:#eef0f3;--border:#e0e4ea;--shadow:none;--shadow-soft:none;--radius:16px}
+html[data-theme="dark"]{--app-bg:#101318;--bg:#101318;--surface:#191e26;--surface-soft:#222933;--surface-raised:#222933;--border:#343d49;--shadow:none;--shadow-soft:none;--radius:16px}
+html[data-theme] body,html[data-theme] #app{background:var(--app-bg)}
+html[data-theme] .topbar{border-bottom:1px solid var(--border);padding-bottom:12px}
+.topbar h1{font-size:24px;letter-spacing:-.035em;font-weight:700}
+html[data-theme] :is(.primary-btn,#quick-add){background:var(--accent)!important;box-shadow:none!important;border-radius:12px}
+html[data-theme] :is(.dw-widget,.dw-catalog-card,.modules-v37-card,.modules-v37-card.is-available,.modules-v37-card.is-available:hover){background:var(--surface);border:1px solid var(--border);box-shadow:none;border-radius:16px}
+.modules-v37-card::after{display:none}
+html[data-theme] .modules-v37-icon{background:rgba(var(--module-accent),.13);color:rgb(var(--module-accent));border:0;border-radius:10px}
+.modules-v37-open p{font-size:11px;line-height:1.45}.modules-v37-category{font-size:10px}.modules-v37-status,.modules-v37-toggle{font-size:10px}
+html[data-theme] :is(.module-card,.card,.hero,.modules-v36-hero){box-shadow:none;border-radius:16px}
+html[data-theme] :is(.budget-tab,.documents-tab,.ideas-tab,.learning-tab,.maintenance-tab,.objectives-tab,.planning-tab,.projects-tab,.stock-tab,.meal-tabs-v29 button,.shopping-filters-v29 button,.rental-tabs button,.meal-filter).active,html[data-theme] .arc-tabs button[aria-pressed=true]{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:transparent!important;box-shadow:none}
+html[data-theme] :is(.sport-tab,.tracker-tab,.people-tab,.living-tab,.stats-tab,.stats-view-tab,.task-primary-tabs button,.task-linked-filters button,.task-folder-chip).active{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+html[data-theme] :is(.projects-progress,.budget-progress,.shopping-progress-v29){background:var(--surface-soft)}
+html[data-theme] :is(.projects-progress i,.budget-progress i,.shopping-progress-v29 span){background:var(--accent)}
+html[data-theme] .learning-card:not(.completed):not(.behind) .learning-progress i{background:var(--accent)}
+html[data-theme] :is(button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:430px){.view{padding-left:14px;padding-right:14px}.topbar{padding-left:14px;padding-right:14px}}

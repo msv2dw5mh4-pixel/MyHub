@@ -32,7 +32,7 @@ export const WIDGETS=[
   ["shopping","Courses","🛒","shopping","teal","Liste de courses"],
   ["construction","Construction Arc","∞","construction","green","Vision annuelle et domaines définis"],
   ["stats","Stats globales","▥","stats","blue","Bilan du mois"]
-].map(([id,name,icon,route,tone,description])=>({id,name,icon,route,tone,description}));
+].map(([id,name,icon,route,tone,description])=>({id,name,icon,route,tone:route && route!=="settings" ? route : tone,description}));
 export const widgetById=new Map(WIDGETS.map(w=>[w.id,w]));
 export function normalizeLayout(value){
   const source=Array.isArray(value)?value:DEFAULT_LAYOUT;

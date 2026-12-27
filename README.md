@@ -210,3 +210,7 @@ Les données ne sont pas stockées dans le dépôt GitHub.
 - message d'erreur explicite si IndexedDB refuse l'écriture ;
 - meilleure gestion des changements de version IndexedDB ;
 - aucun changement de schéma : DB version 20 conservée.
+
+
+## V35.1 — MyHub Minimal
+Refonte graphique additive via css/minimal.css. Palette des 21 modules, widgets et catalogue harmonisés. Aucun changement de schéma de données. Validation visuelle et fonctionnelle sur appareil à effectuer.
