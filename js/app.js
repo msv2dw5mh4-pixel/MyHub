@@ -1,5 +1,6 @@
 import "./core/task_modal_guard.js";
 import { renderDashboard } from "./modules/dashboard.js";
+import { renderConstruction } from "./modules/construction.js";
 import { renderStats } from "./modules/stats.js";
 import { renderTasks, showAddTaskModal } from "./modules/tasks.js";
 import { renderStock, requestNewProduct } from "./modules/stock.js";
@@ -41,6 +42,7 @@ const pageTitle = document.getElementById("page-title");
 
 const routes = {
   dashboard: { title: "Tableau de bord", render: renderDashboard },
+  construction: { title: "Construction Arc", render: renderConstruction },
   stats: { title: "Stats globales", render: renderStats },
   planning: { title: "Planning", render: renderPlanning },
   maintenance: { title: "Entretien", render: renderMaintenance },
@@ -321,17 +323,17 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForServiceWorker) return;
-    if (sessionStorage.getItem("myhub-sw-reloaded-v34.1") === "1") return;
+    if (sessionStorage.getItem("myhub-sw-reloaded-v35.0") === "1") return;
 
     reloadingForServiceWorker = true;
-    sessionStorage.setItem("myhub-sw-reloaded-v34.1", "1");
+    sessionStorage.setItem("myhub-sw-reloaded-v35.0", "1");
     window.location.reload();
   });
 
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./service-worker.js?v=34.1",
+        "./service-worker.js?v=35.0",
         { updateViaCache: "none" }
       );
 

@@ -28,6 +28,8 @@ export const modules = [
   { id: "learning", name: "Apprentissage", icon: "🧠", route: "learning", group: "progression", order: 20, defaultActive: false, description: "Compétences, formations, sessions et progression mesurable." },
   { id: "ideas", name: "Idées", icon: "💡", route: "ideas", group: "progression", order: 30, defaultActive: false, description: "Inbox rapide pour capturer puis transformer une idée en action." },
 
+  { id: "construction", name: "Construction Arc", icon: "∞", route: "construction", group: "progression", order: 40, defaultActive: false, description: "Vision annuelle, roue de vie, régularité et bilans." },
+
   { id: "timeclock", name: "Badgeuse", icon: "🕘", route: "timeclock", group: "travail", order: 10, core: true, defaultActive: true, description: "Arrivée, pauses, reprise et départ avec cumul quotidien, hebdomadaire et mensuel." },
 
   { id: "budget", name: "Budget", icon: "💰", route: "budget", group: "biens", order: 10, defaultActive: false, description: "Revenus, dépenses, épargne et suivi mensuel." },

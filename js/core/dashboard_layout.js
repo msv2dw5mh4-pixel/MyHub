@@ -30,6 +30,7 @@ export const WIDGETS=[
   ["living","Aquariums & Plantes","🌿","living","green","Soins et entretien du vivant"],
   ["meals","Repas","🍽","meals","amber","Repas planifiés"],
   ["shopping","Courses","🛒","shopping","teal","Liste de courses"],
+  ["construction","Construction Arc","∞","construction","green","Vision annuelle et domaines définis"],
   ["stats","Stats globales","▥","stats","blue","Bilan du mois"]
 ].map(([id,name,icon,route,tone,description])=>({id,name,icon,route,tone,description}));
 export const widgetById=new Map(WIDGETS.map(w=>[w.id,w]));

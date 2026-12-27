@@ -1,3 +1,17 @@
+# MyHub V35.0 — Construction Arc
+
+Mise à jour complète depuis V34.1 : conserver le dépôt et son URL. Faire une sauvegarde JSON avant le déploiement. Remplacer les fichiers, commit/push et vérifier Réglages > Version. Activer Construction Arc dans Modules > Progression. La disposition des widgets existants reste inchangée ; ajouter le widget via Modifier sur l'accueil.
+
+- Vision : cap annuel et huit domaines, liens vers objectifs, objectifs sportifs et projets existants.
+- Équilibre : évaluation mensuelle de 0 à 10, roue de vie et réflexion personnelle.
+- Régularité : calendrier Tracker, Sport et Tâches ; aucune donnée future comptée.
+- Bilans : semaine ou mois, temps pointé, apprentissage et objectifs terminés.
+- Stockage local dans moduleData (aucune migration IndexedDB). Les nouvelles données sont incluses dans les sauvegardes existantes. Les notifications Cloudflare et le logo Genesis sont inchangés.
+- Le Tracker réutilise la configuration actuelle des habitudes pour calculer l'historique ; les réponses manquantes sont exclues du score. Les tâches du planning sportif ne sont pas comptées deux fois.
+- Aucun envoi de vision, de notes ou de bilans à un service d'IA.
+
+---
+
 # MyHub V34.1 — Accueil personnalisable
 
 Sur l’accueil, appuyer sur Modifier, Ajouter un widget, choisir Petit (1 colonne et 1 ligne), Long (2 colonnes et 1 ligne) ou Grand (2 colonnes et 2 lignes). Glisser la poignée sur un autre widget ou utiliser les flèches pour modifier l’ordre. Le placement s’aligne automatiquement sur la grille. Les flèches changent l’ordre de lecture, pas une position libre en pixels. Chaque modification est enregistrée localement dans IndexedDB, clé dashboard.widgets.v1. Les widgets des modules inactifs sont suspendus sans effacer leur configuration ; on peut les retirer du catalogue. Retirer un widget ne désactive pas le module correspondant. Réinitialiser ne touche qu’à la disposition.

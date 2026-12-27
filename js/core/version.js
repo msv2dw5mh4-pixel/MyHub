@@ -1,14 +1,14 @@
-export const APP_VERSION = "V34.1";
+export const APP_VERSION = "V35.0";
 export const RELEASE_INFO = {
-  "version": "V34.1",
+  "version": "V35.0",
   "date": "27 décembre 2026",
-  "title": "Accueil personnalisable",
-  "summary": "Tableau de bord modulaire : widgets petits, longs et grands, catalogue et déplacement.",
+  "title": "Construction Arc",
+  "summary": "Vision annuelle, roue de vie mensuelle, calendrier de régularité et bilans automatiques.",
   "details": [
-    "Choix des widgets parmi les modules actifs, sauvegardes, alertes et raccourcis.",
-    "Trois tailles : demi-largeur, pleine largeur, pleine largeur sur deux lignes.",
-    "Déplacement tactile ou flèches, redimensionnement, retrait et réinitialisation.",
-    "Disposition sauvegardée localement et incluse dans les exports.",
-    "Aucune migration de données, logo Genesis et notifications conservés."
+    "Nouveau module facultatif Construction Arc, à activer dans Modules.",
+    "Vision par année et huit domaines reliés aux objectifs/projets existants.",
+    "Roue de vie mensuelle, calendrier annuel et bilans semaine/mois.",
+    "Widget Construction Arc disponible dans le catalogue.",
+    "Données locales, sauvegardes, notifications et disposition existante conservées."
   ]
 };

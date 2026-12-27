@@ -1,3 +1,4 @@
+import {getConstructionSummary} from "../core/construction.js";
 import {getAll,getOne,getDb} from "../core/db.js";
 import {getModuleActivationState} from "../core/modules.js";
 import {escapeHtml as e,todayISO,openModal,closeModal} from "../core/ui.js";
@@ -34,6 +35,7 @@ const sourceModule={"objective-recurring":"objectives","objective-milestone":"ob
 const row=(label,value)=>[label,value];
 const count=(n,label)=>String(n??0)+" "+label;
 const summaries={
+  construction:async()=>{const s=await getConstructionSummary();return m(s.configured+" / "+s.total,"Domaines définis · "+s.year,[row("Année",s.year),row("Liens MyHub",s.links)],s.configured/s.total);},
   tasks:async active=>{
     const s=await getTasksSummary();
     const tasks=(await getAll("tasks")).filter(t=>!t.done&&t.source!=="sport-plan"&&(!sourceModule[t.source]||active.has(sourceModule[t.source])));

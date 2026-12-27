@@ -106,7 +106,7 @@ function clamp(value, min = 0, max = 100) {
   return Math.max(min, Math.min(max, Number(value) || 0));
 }
 
-function progressFor(objective, milestones) {
+export function progressFor(objective, milestones) {
   if (objective.status === "completed") return 100;
 
   if (objective.progressMode === "milestones") {

@@ -1,4 +1,4 @@
-const CACHE = "myhub-v34-1-widgets";
+const CACHE = "myhub-v35-0-construction";
 
 const ASSETS = [
   "./",
@@ -6,6 +6,7 @@ const ASSETS = [
   "./css/style.css",
   "./css/theme.css",
   "./css/dashboard.css",
+  "./css/construction.css",
   "./css/stats.css",
   "./css/stock.css",
   "./css/tracker.css",
@@ -28,6 +29,7 @@ const ASSETS = [
   "./js/app.js",
   "./js/core/db.js",
   "./js/core/dashboard_layout.js",
+  "./js/core/construction.js",
   "./js/core/notification_center.js",
   "./js/core/version.js",
   "./js/core/theme.js",
@@ -50,6 +52,7 @@ const ASSETS = [
   "./js/core/people_tasks.js",
   "./js/core/meal_seed.js",
   "./js/modules/dashboard.js",
+  "./js/modules/construction.js",
   "./js/modules/stats.js",
   "./js/modules/tasks.js",
   "./js/modules/stock.js",
