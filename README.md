@@ -1,3 +1,7 @@
+# MyHub V34.0.1 — Identité Genesis
+
+Nouvelle icône de l’écran d’accueil, en vert futuriste. Aucun changement de données, de modules ou de configuration Cloudflare. iOS peut conserver l’ancienne icône sur les installations existantes. Ne pas supprimer l’application sans sauvegarde vérifiée.
+
 # MyHub V34.0 — Centre de notifications
 
 Le Worker Cloudflare V34 doit être déjà installé (table notification_rules et déclencheur planifié). Aucun changement du Worker n'est nécessaire si le test Cloudflare fonctionne et le Worker V34 a été déployé. Aucun changement de schéma IndexedDB (version 21) ; le rappel général et le jeton local sont conservés.

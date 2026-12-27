@@ -1,14 +1,12 @@
-export const APP_VERSION = "V34.0";
+export const APP_VERSION = "V34.0.1";
 export const RELEASE_INFO = {
-  "version": "V34.0",
+  "version": "V34.0.1",
   "date": "27 décembre 2026",
-  "title": "Centre de notifications",
-  "summary": "Rappels Cloudflare indépendants par module et jusqu’à deux rappels Tracker par jour.",
+  "title": "Identité Genesis",
+  "summary": "Nouvelle icône MyHub verte et futuriste pour l’écran d’accueil.",
   "details": [
-    "Tâches : rappel individuel avec intitulé complet, préavis, échéance et retard.",
-    "Badgeuse, Sport, Objectifs, Entretien, Personnes et Sauvegardes : rappels configurables.",
-    "Tracker : un ou deux rappels quotidiens.",
-    "Synchronisation après modifications locales et retour en ligne. Rappel général conservé.",
-    "Aucune migration de la base locale ; nouvelles catégories désactivées par défaut."
+    "Icône Genesis adaptée aux formats iPhone 180 px et PWA 192/512 px.",
+    "Cache actualisé.",
+    "Données, modules et fonctionnement des notifications inchangés."
   ]
 };

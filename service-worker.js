@@ -1,4 +1,4 @@
-const CACHE = "myhub-v34-0-center";
+const CACHE = "myhub-v34-0-1-genesis";
 
 const ASSETS = [
   "./",
@@ -75,7 +75,10 @@ const ASSETS = [
   "./js/modules/timeclock.js",
   "./manifest.webmanifest",
   "./assets/icons/icon-192.svg",
-  "./assets/icons/icon-512.svg"
+  "./assets/icons/icon-512.svg",
+  "./assets/icons/genesis-180.png",
+  "./assets/icons/genesis-192.png",
+  "./assets/icons/genesis-512.png"
 ];
 
 self.addEventListener("install", event => {

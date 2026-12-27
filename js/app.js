@@ -321,17 +321,17 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForServiceWorker) return;
-    if (sessionStorage.getItem("myhub-sw-reloaded-v34.0") === "1") return;
+    if (sessionStorage.getItem("myhub-sw-reloaded-v34.0.1") === "1") return;
 
     reloadingForServiceWorker = true;
-    sessionStorage.setItem("myhub-sw-reloaded-v34.0", "1");
+    sessionStorage.setItem("myhub-sw-reloaded-v34.0.1", "1");
     window.location.reload();
   });
 
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./service-worker.js?v=34.0",
+        "./service-worker.js?v=34.0.1",
         { updateViaCache: "none" }
       );
 
