@@ -1,3 +1,4 @@
+import {REVIEW_MODULES,REVIEW_STORES,weeklyMessage} from "./progression.js";
 import {getAll,getOne,putOne} from "./db.js";
 import {getDefaultActiveModuleIds} from "./modules.js";
 
@@ -13,7 +14,8 @@ export const CATEGORIES=[
   ["maintenance","🔧","Entretien","Entretien dû ou compteur atteint.","09:00"],
   ["people","🎂","Personnes","Anniversaires, selon le préavis de chaque fiche.","08:00"],
   ["backup","💾","Sauvegardes","Rappel quotidien si la sauvegarde est trop ancienne.","09:00"],
-  ["tracker","✅","Tracker","Un ou deux rappels quotidiens.","12:30"]
+  ["tracker","✅","Tracker","Un ou deux rappels quotidiens.","12:30"],
+  ["construction","∞","Bilan hebdomadaire","Ton rendez-vous Construction Arc chaque semaine.","08:00"]
 ];
 export const DETAIL_KINDS=new Set(["sport","objectives","maintenance","people"]);
 const validTime=v=>typeof v==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
@@ -21,9 +23,10 @@ const int=(v,min,max,fallback)=>Number.isInteger(Number(v))&&Number(v)>=min&&Num
 export function normalizeCenter(value={}){
   return Object.fromEntries(CATEGORIES.map(([kind,,,,time])=>{
     const v=value?.[kind]||{};
-    return [kind,{enabled:v.enabled===true,time:validTime(v.time)?v.time:time,
+    return [kind,{enabled:kind==="construction"?v.enabled!==false:v.enabled===true,time:validTime(v.time)?v.time:time,
       details:DETAIL_KINDS.has(kind)&&v.details===true,
       lead:int(v.lead,1,30,kind==="tasks"?1:7),near:v.near!==false,due:v.due!==false,overdue:v.overdue!==false,
+      day:int(v.day,0,6,0),share:v.share!==false,modules:REVIEW_MODULES.map(m=>m[0]).filter(k=>!Array.isArray(v.modules)||v.modules.includes(k)),
       second:v.second===true,time2:validTime(v.time2)?v.time2:"20:30"}];
   }));
 }
@@ -44,7 +47,7 @@ export async function buildRules(raw,data,today=parisDate()){
     if(!dateOK(start)||start>horizon||(end!==null&&end<today))return;
     if(new TextEncoder().encode(body).length>2800)throw new Error("Un intitulé est trop long pour une notification. Réduis-le avant de synchroniser.");
     const title="MyHub · "+CATEGORIES.find(c=>c[0]===kind)[2];
-    pending.push({key:kind+":"+key,kind,title,body,start,end,expires:kind==="tracker"?null:horizon,minute:minute(time),days:127});
+    pending.push({key:kind+":"+key,kind,title,body,start,end,expires:["tracker","construction"].includes(kind)?null:horizon,minute:minute(time),days:127});
   }
   if(isOn("tasks"))for(const t of data.tasks||[]){
     const sourceModule={"objective-recurring":"objectives","objective-milestone":"objectives","maintenance":"maintenance","document":"documents","sport-plan":"sport","living-care":"living","people-reminder":"people"}[t.source];
@@ -109,6 +112,13 @@ export async function buildRules(raw,data,today=parisDate()){
     add("tracker","1","C’est le moment de compléter ton Tracker.",today,null);
     if(c.second)add("tracker","2","Pense à terminer ton Tracker de la journée.",today,null,c.time2);
   }
+  if(isOn("construction")){
+    const c=cfg.construction,weekday=(new Date(today+"T12:00:00Z").getUTCDay()+6)%7,scheduled=addDays(today,(c.day-weekday+7)%7);
+    const included=new Set(c.modules.filter(k=>active.has(k)));
+    const message=c.share?weeklyMessage(data,included,scheduled,today):"Ton bilan hebdomadaire t’attend dans Construction Arc.";
+    add("construction","weekly",scheduled+"\n"+message,today,null);
+    pending[pending.length-1].days=1<<c.day;
+  }
   if(pending.length>600)throw new Error("Plus de 600 rappels sont à programmer. Réduis les catégories ou les rappels de tâches.");
   const rules=await Promise.all(pending.map(async({key,...r})=>({id:await hash(key),...r})));
   if(new Set(rules.map(r=>r.id)).size!==rules.length)throw new Error("Des identifiants de rappels sont en double.");
@@ -116,7 +126,7 @@ export async function buildRules(raw,data,today=parisDate()){
 }
 function local(key){try{return localStorage.getItem(key)||"";}catch{return "";}}
 function setLocal(key,value){try{localStorage.setItem(key,value);}catch{}}
-let status=null, signature="", running=Promise.resolve(),timer,started=false;
+let status=null, signature="", running=Promise.resolve(),timer,started=false,weeklySupported=null,healthAt=0;
 export function getCenterStatus(){
   if(status)return status;
   try{return JSON.parse(local(STATUS))||{state:"idle",message:"Aucune synchronisation du centre pour le moment."};}
@@ -139,19 +149,28 @@ async function gather(cfg){
   const settings=await getAll("settings"), map=new Map(settings.map(s=>[s.key,s.value]));
   const data={activeIds:[...new Set([...getDefaultActiveModuleIds(),...(Array.isArray(map.get("modules.activation.v1")?.activeIds)?map.get("modules.activation.v1").activeIds:[])])],
     lastBackup:map.get("backup.lastSuccess"),backupDays:map.get("backup.reminderDays")};
-  const byKind={tasks:["tasks"],timeclock:["moduleData"],sport:["sportPlanSessions","sportTrainingPlans"],objectives:["objectives"],maintenance:["maintenanceAssets","maintenancePlans"],people:["people"]};
-  await Promise.all(Object.entries(byKind).flatMap(([kind,stores])=>cfg[kind].enabled?stores.map(async store=>{data[store]=await getAll(store);}):[]));
+  const byKind={construction:REVIEW_STORES,tasks:["tasks"],timeclock:["moduleData"],sport:["sportPlanSessions","sportTrainingPlans"],objectives:["objectives"],maintenance:["maintenanceAssets","maintenancePlans"],people:["people"]};
+  await Promise.all([...new Set(Object.entries(byKind).flatMap(([kind,stores])=>cfg[kind].enabled?stores:[]))].map(async store=>{data[store]=await getAll(store);}));
   return data;
 }
 async function perform(force){
   try{
     const row=await getOne("settings",CENTER_KEY);
-    if(!row&&!local(USED))return getCenterStatus();
+    if(!row&&!local(USED)&&!local(TOKEN))return getCenterStatus();
     const token=local(TOKEN),endpoint=local(ENDPOINT);
     if(!token||!endpoint){signature="";return report("error","Réglages locaux conservés. Connecte ton appareil à Cloudflare pour les appliquer.");}
     if(navigator.onLine===false)throw new Error("Hors ligne.");
     if(window.location.origin!=="https://msv2dw5mh4-pixel.github.io")throw new Error("Ouvre MyHub depuis son adresse GitHub Pages habituelle.");
-    const cfg=normalizeCenter(row?.value),data=await gather(cfg),rules=await buildRules(cfg,data);
+    const cfg=normalizeCenter(row?.value),data=await gather(cfg);let rules=await buildRules(cfg,data),legacy=false;
+    if(rules.some(r=>r.kind==="construction")){
+      if(force||weeklySupported===null||Date.now()-healthAt>300000){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+      const health=await fetch(WORKER+"/health",{cache:"no-store",credentials:"omit",signal:controller.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(timer));
+      if(!health)throw Error("Cloudflare est inaccessible.");
+      weeklySupported=health.weeklyReview===true;healthAt=Date.now();
+      }
+      if(!weeklySupported){rules=rules.filter(r=>r.kind!=="construction");legacy=true;}
+    }
     const body=JSON.stringify({endpoint,rules});
     if(new TextEncoder().encode(body).length>1000000)throw new Error("La programmation dépasse la taille maximale.");
     const next=await hash(body);
@@ -163,7 +182,7 @@ async function perform(force){
       const result=await response.json().catch(()=>({}));
       if(!response.ok||result.ok!==true||result.count!==rules.length)throw new Error("Cloudflare n’a pas confirmé le planning ("+response.status+").");
       signature=next;setLocal(USED,"1");
-      return report("ok",rules.length+" règle(s) synchronisée(s) avec Cloudflare.",rules.length);
+      return report("ok",rules.length+" règle(s) synchronisée(s) avec Cloudflare."+(legacy?" Worker V36 requis pour le bilan hebdomadaire.":""),rules.length);
     }finally{clearTimeout(timeout);}
   }catch(e){signature="";return report("error",(e.message||"Synchronisation impossible.")+" Les réglages locaux sont conservés ; l’ancien planning peut encore être actif.");}
 }
@@ -179,4 +198,13 @@ export function startCenterSync(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCenterSync();});
   setInterval(()=>{if(!document.hidden)scheduleCenterSync();},60000);
   scheduleCenterSync();
+}
+
+export async function testWeeklyReview(){
+ const token=local(TOKEN),endpoint=local(ENDPOINT);
+ if(!token||!endpoint)throw Error("Connecte d’abord cet appareil à Cloudflare.");
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ const res=await fetch(WORKER+"/api/center/test-review",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({endpoint}),credentials:"omit",cache:"no-store",signal:controller.signal}).finally(()=>clearTimeout(timer));
+ if(!res.ok)throw Error("Test refusé ("+res.status+"). Vérifie la version du Worker et la connexion.");
+ return {state:"ok",message:"Notification de test transmise au service push.",date:new Date().toISOString()};
 }

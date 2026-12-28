@@ -1,7 +1,7 @@
 import {openImmediateTaskModal} from "./core/task_modal_guard.js";
 import {ACTIONS,actionById,actionAvailable,loadFavorites,visibleFavorites,editFavorites} from "./core/quick_actions.js";
 import { renderDashboard } from "./modules/dashboard.js";
-import { renderConstruction } from "./modules/construction.js";
+import { renderConstruction, prepareConstructionReview } from "./modules/construction.js";
 import { renderStats } from "./modules/stats.js";
 import { renderTasks, showQuickTasks } from "./modules/tasks.js";
 import { renderStock, requestNewProduct } from "./modules/stock.js";
@@ -185,17 +185,17 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForServiceWorker) return;
-    if (sessionStorage.getItem("myhub-sw-reloaded-v35.2") === "1") return;
+    if (sessionStorage.getItem("myhub-sw-reloaded-v36.0") === "1") return;
 
     reloadingForServiceWorker = true;
-    sessionStorage.setItem("myhub-sw-reloaded-v35.2", "1");
+    sessionStorage.setItem("myhub-sw-reloaded-v36.0", "1");
     window.location.reload();
   });
 
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./service-worker.js?v=35.2",
+        "./service-worker.js?v=36.0",
         { updateViaCache: "none" }
       );
 
@@ -228,6 +228,8 @@ startMyHubReminderScheduler();
     console.error("Synchronisation MyHub :", error);
   }
 
-  await navigate("dashboard");
+  const weekly=new URLSearchParams(location.search).get("review")==="weekly";
+  if(weekly){prepareConstructionReview();const u=new URL(location.href);u.searchParams.delete("review");history.replaceState(null,"",u.href);}
+  await navigate(weekly?"construction":"dashboard");
   startAppUpdateWatcher();
 })();

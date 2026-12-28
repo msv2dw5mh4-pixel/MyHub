@@ -1,4 +1,4 @@
-const CACHE = "myhub-v35-2-fluidite";
+const CACHE = "myhub-v36-0-progression";
 
 const ASSETS = [
   "./",
@@ -32,6 +32,7 @@ const ASSETS = [
   "./js/core/dashboard_layout.js",
   "./js/core/quick_actions.js",
   "./js/core/construction.js",
+  "./js/core/progression.js",
   "./js/core/notification_center.js",
   "./js/core/version.js",
   "./js/core/theme.js",
@@ -164,10 +165,12 @@ self.addEventListener("notificationclick", event => {
 
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      const review=event.notification.data?.route==="construction";
+      const target=new URL(review?"./?review=weekly":"./",self.registration.scope).href;
       for (const client of list) {
-        if ("focus" in client) return client.focus();
+        if ("focus" in client) return review&&"navigate" in client ? client.navigate(target).then(c=>c?.focus()||clients.openWindow(target)) : client.focus();
       }
-      if (clients.openWindow) return clients.openWindow("./");
+      if (clients.openWindow) return clients.openWindow(target);
       return null;
     })
   );

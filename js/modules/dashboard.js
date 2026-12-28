@@ -1,5 +1,7 @@
 import {loadFavorites,visibleFavorites,actionById,editFavorites,dispatchQuickAction} from "../core/quick_actions.js";
-import {getConstructionSummary} from "../core/construction.js";
+import {loadConstructionData} from "../core/construction.js";
+import {previousWeek,reviewData,buildAdvice} from "../core/progression.js";
+import {prepareConstructionReview} from "./construction.js";
 import {getAll,getOne,getDb} from "../core/db.js";
 import {getModuleActivationState} from "../core/modules.js";
 import {escapeHtml as e,todayISO,openModal,closeModal} from "../core/ui.js";
@@ -35,7 +37,7 @@ const sourceModule={"objective-recurring":"objectives","objective-milestone":"ob
 const row=(label,value)=>[label,value];
 const count=(n,label)=>String(n??0)+" "+label;
 const summaries={
-  construction:async()=>{const s=await getConstructionSummary();return m(s.configured+" / "+s.total,"Domaines définis · "+s.year,[row("Année",s.year),row("Liens MyHub",s.links)],s.configured/s.total);},
+  construction:async active=>{const data=await loadConstructionData(),today=todayISO(),range=previousWeek(today),s=reviewData(data,range,today),a=buildAdvice(data,active,today);return m(a.length+" conseil(s)","Bilan de la semaine passée",[row("Sport",s.sport+" séance(s)"),row("Tâches",s.tasks+" terminée(s)"),row("Tracker",s.expected?s.answered+" / "+s.expected:"—")]);},
   tasks:async active=>{
     const s=await getTasksSummary();
     const tasks=(await getAll("tasks")).filter(t=>!t.done&&t.source!=="sport-plan"&&(!sourceModule[t.source]||active.has(sourceModule[t.source])));
@@ -163,7 +165,7 @@ export async function renderDashboard(container){
     $("#dw-add-bottom")?.addEventListener("click",showCatalog);
     $("#dw-empty-add")?.addEventListener("click",()=>{editing=true;render();showCatalog();});
     $("#dw-reset")?.addEventListener("click",()=>{if(confirm("Rétablir les widgets par défaut ? Tes données et modules ne seront pas modifiés."))save(normalizeLayout(DEFAULT_LAYOUT));});
-    container.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>nav(b.dataset.open));
+    container.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{if(b.dataset.open==="construction")prepareConstructionReview();nav(b.dataset.open);});
     container.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>dispatchQuickAction(b.dataset.action));
     const showFavorites=()=>editFavorites(favorites,active,next=>{favorites=next;render();});
     $("#dw-favorites")?.addEventListener("click",showFavorites);

@@ -106,7 +106,7 @@ export async function getOne(storeName, key) {
 }
 
 // Les notifications sont recalculées après validation de la transaction.
-const NOTIFICATION_STORES = new Set(["settings","tasks","moduleData","sportPlanSessions","sportTrainingPlans","objectives","maintenanceAssets","maintenancePlans","people"]);
+const NOTIFICATION_STORES = new Set(["settings","tasks","moduleData","sportPlanSessions","sportTrainingPlans","objectives","maintenanceAssets","maintenancePlans","people","trackerItems","trackerEntries","sportSessions","learningSessions","objectiveMilestones","objectiveActions"]);
 function notificationCommit(tx,storeName) {
   if(typeof window!=="undefined" && (storeName==="*"||NOTIFICATION_STORES.has(storeName)))
     tx.addEventListener("complete",()=>window.dispatchEvent(new CustomEvent("myhub:notification-data-changed")));

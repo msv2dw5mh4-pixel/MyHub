@@ -62,7 +62,7 @@ export function monthGrid(year,month){
  const first=new Date(year,month,1),len=new Date(year,month+1,0).getDate();
  return {offset:(first.getDay()+6)%7,days:Array.from({length:len},(_,i)=>iso(new Date(year,month,i+1)))};
 }
-const STORES=["trackerItems","trackerEntries","sportSessions","tasks","moduleData","learningSessions","objectives","objectiveMilestones","sportGoals","projects"];
+const STORES=["trackerItems","trackerEntries","sportSessions","tasks","moduleData","learningSessions","objectives","objectiveMilestones","sportGoals","projects","sportTrainingPlans","sportPlanSessions","objectiveActions"];
 export async function loadConstructionData(){return Object.fromEntries(await Promise.all(STORES.map(async s=>[s,await getAll(s)])));}
 const number=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
 export function buildMetrics(data,today=todayISO(),now=Date.now()){

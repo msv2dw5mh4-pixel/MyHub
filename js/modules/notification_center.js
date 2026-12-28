@@ -1,4 +1,5 @@
-import {CATEGORIES,DETAIL_KINDS,loadCenter,saveCenter,getCenterStatus,syncCenter} from "../core/notification_center.js";
+import {REVIEW_MODULES} from "../core/progression.js";
+import {CATEGORIES,DETAIL_KINDS,loadCenter,saveCenter,getCenterStatus,syncCenter,testWeeklyReview} from "../core/notification_center.js";
 import {getModuleActivationState} from "../core/modules.js";
 
 export async function renderCenter(container){
@@ -28,14 +29,16 @@ export async function renderCenter(container){
         ${kind==="objectives"?lead(kind,c.lead):""}
         ${kind==="tracker"?check("nc-tracker-second","Deuxième rappel quotidien",c.second)+`<div id="nc-tracker-second-fields" ${c.second?"":"hidden"}>${time("nc-tracker-time2","Deuxième rappel",c.time2)}</div>`:""}
         ${DETAIL_KINDS.has(kind)?check("nc-"+kind+"-details","Inclure le nom dans la notification",c.details):""}
+        ${kind==="construction"?'<div class="field"><label for="nc-construction-day">Jour</label><select id="nc-construction-day">'+["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"].map((n,i)=>'<option value="'+i+'" '+(c.day===i?"selected":"")+'>'+n+'</option>').join("")+'</select></div>'+check("nc-construction-share","Inclure les chiffres agrégés",c.share)+REVIEW_MODULES.map(([id,n])=>check("nc-review-"+id,n,c.modules.includes(id))).join("")+'<p class="notification-small">Si le bilan n’a pas été synchronisé, un rappel générique sera envoyé. Les conseils restent sur ton appareil.</p>':""}
         ${kind==="backup"?'<p class="notification-small">Utilise le délai de sauvegarde défini dans Réglages (14 jours par défaut).</p>':""}
         </div></details></div></section>`;
     }).join("")}</div>
     <section class="notification-card center-save">
       <p class="notification-small">Les titres complets des tâches sont transmis à Cloudflare. Pour les autres modules, les noms ne sont transmis que si l’option correspondante est activée. Les données complètes restent sur cet appareil.</p>
-      <p class="notification-small">Les rappels sont programmés sur 30 jours glissants, sauf le Tracker qui reste actif. Ouvre MyHub régulièrement pour actualiser les échéances. Une modification hors ligne ne prend effet sur le serveur qu’après synchronisation. Une tâche générée par un autre module peut aussi déclencher son rappel dédié.</p>
+      <p class="notification-small">Les rappels sont programmés sur 30 jours glissants, sauf le Tracker et le bilan hebdomadaire qui restent actifs. Ouvre MyHub régulièrement pour actualiser les échéances. Une modification hors ligne ne prend effet sur le serveur qu’après synchronisation. Une tâche générée par un autre module peut aussi déclencher son rappel dédié.</p>
       <div class="center-status" id="nc-status" role="status" aria-live="polite"></div>
       <button type="button" class="primary-btn" id="nc-save">Enregistrer les notifications</button>
+      <button type="button" class="ghost-btn" id="nc-test-review">Tester le bilan hebdomadaire</button>
       <button type="button" class="ghost-btn" id="nc-sync">Resynchroniser les réglages enregistrés</button>
     </section>`;
   const $=id=>container.querySelector("#"+id);
@@ -84,6 +87,7 @@ export async function renderCenter(container){
         for(const phase of ["near","due","overdue"])value[phase]=$("nc-tasks-"+phase).checked;
         if(on&&!value.near&&!value.due&&!value.overdue)throw new Error("Choisis au moins un type de rappel pour les tâches.");
       }
+      if(kind==="construction"){value.day=Number($("nc-construction-day").value);value.share=$("nc-construction-share").checked;value.modules=REVIEW_MODULES.filter(([id])=>$("nc-review-"+id).checked).map(([id])=>id);}
       if(kind==="tracker"){
         value.second=$("nc-tracker-second").checked;value.time2=$("nc-tracker-time2").value;
         if(on&&value.second&&(!value.time2||value.time2===t))throw new Error("Choisis un deuxième horaire Tracker différent.");
@@ -93,6 +97,7 @@ export async function renderCenter(container){
     dirty=false;
     const result=await saveCenter(next);cfg=next;return result;
   }));
+  $("nc-test-review").addEventListener("click",()=>{if(dirty){statusEl.textContent="Enregistre tes modifications avant le test.";return;}run(testWeeklyReview);});
   sync.addEventListener("click",()=>{
     if(dirty){statusEl.textContent="Enregistre d’abord tes modifications.";return;}
     run(()=>syncCenter(true));

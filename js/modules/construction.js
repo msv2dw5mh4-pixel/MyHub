@@ -1,3 +1,4 @@
+import {REVIEW_MODULES,previousWeek,reviewRange,previousRange,reviewData,buildAdvice,decideAdvice,undoAdvice} from "../core/progression.js";
 import {escapeHtml as e,todayISO,formatDate,openModal,closeModal} from "../core/ui.js";
 import {getModuleActivationState} from "../core/modules.js";
 import {progressFor} from "./objectives.js";
@@ -22,10 +23,11 @@ function radar(values){
  DOMAINS.map((d,i)=>{const [x,y]=point(i,values[d.id]*8),[lx,ly]=point(i,92);return (values[d.id]!==undefined?'<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+d.color+'"/>':"")+'<text x="'+lx+'" y="'+(ly+4)+'" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">'+d.icon+'</text>';}).join("")+'</svg>';
 }
 let serial=0,remember={year:null,tab:"vision"};
+export function prepareConstructionReview(){remember={year:Number(previousWeek(todayISO()).start.slice(0,4)),tab:"review"};}
 export async function renderConstruction(container){
  const seq=++serial,alive=()=>seq===serial&&document.documentElement.dataset.route==="construction";
  const today=todayISO();
- let year=remember.year??defaultYear(today),tab=remember.tab,month=Number(today.slice(0,4))===year?Number(today.slice(5,7))-1:0,anchor=today.startsWith(String(year))?today:year+"-01-01",kind="month",metric="tracker",selected="",state,data,days,active,busy=false,notice="";
+ let year=remember.year??defaultYear(today),tab=remember.tab,month=Number(today.slice(0,4))===year?Number(today.slice(5,7))-1:0,anchor=previousWeek(today).start,kind="week",metric="tracker",selected="",state,data,days,active,busy=false,notice="";
  container.innerHTML='<div class="arc"><p>Chargement de Construction Arc…</p></div>';
  try{[data,state,active]=await Promise.all([loadConstructionData(),loadYear(year),getModuleActivationState()]);days=buildMetrics(data,today);active=new Set(active.activeIds);}
  catch(err){if(alive())container.innerHTML='<div class="arc"><p>Impossible de charger les données. Réouvre le module.</p></div>';console.error(err);return;}
@@ -59,11 +61,34 @@ export async function renderConstruction(container){
   '<div class="arc-months">'+MONTHS.map((m,i)=>{const g=monthGrid(year,i);return '<article class="arc-card arc-month"><h3>'+m+'</h3><div class="arc-calendar">'+["L","M","M","J","V","S","D"].map(x=>'<small>'+x+'</small>').join("")+'<span></span>'.repeat(g.offset)+g.days.map(d=>{const future=d>today,v=dayValue(d),level=future||v===null?"missing":v===0?"zero":v>=(metric==="tracker"?80:3)?"high":v>=(metric==="tracker"?50:2)?"mid":"low";return '<button type="button" class="arc-day arc-'+level+(selected===d?" arc-selected":"")+'" data-day="'+d+'" aria-label="'+e(dateLabel(d)+" : "+(future?"À venir":dayText(d)))+'" '+(future?"disabled":"")+'>'+Number(d.slice(-2))+'</button>';}).join("")+'</div></article>';}).join("")+'</div>'+
   '<article class="arc-card" id="arc-day-detail" aria-live="polite">'+(selected?'<strong>'+e(dateLabel(selected))+'</strong><p>'+e(dayText(selected))+'</p>':"<p>Sélectionne un jour pour voir son résultat.</p>")+'</article><p class="arc-muted">Calcul basé sur les données enregistrées. Les réglages actuels du Tracker s’appliquent à l’historique ; les N/A et réponses manquantes ne sont pas notés. Pour le sport et les tâches, zéro signifie aucune réalisation enregistrée.</p>';
  }
+ const advice=()=>buildAdvice(data,active,today);
+ async function reloadReview(){data=await loadConstructionData();days=buildMetrics(data,today);draw();}
  function review(){
-  const range=periodFor(anchor,kind),r=summarize(days,range,today);
-  const items=[["Tracker",r.score===null?"—":r.score+" %",r.trackedDays+" jours renseignés"],["Sport",r.sport,duration(r.sportMinutes)],["Tâches",r.tasks,"Terminées hors planning sportif"],["Badgeuse",duration(r.workMinutes),"Temps pointé"],["Apprentissage",duration(r.learning),"Temps enregistré"],["Objectifs",r.objectives,"Terminés durant la période"]];
-  return '<div class="arc-toolbar arc-review-controls"><label>Vue <select id="arc-kind"><option value="week" '+(kind==="week"?"selected":"")+'>Semaine</option><option value="month" '+(kind==="month"?"selected":"")+'>Mois</option></select></label><label>Date <input id="arc-anchor" type="date" min="'+year+'-01-01" max="'+year+'-12-31" value="'+anchor+'"></label></div>'+
-  '<article class="arc-card arc-period"><h3>'+e(dateLabel(range.start))+' – '+e(dateLabel(range.end))+'</h3><p>'+ (r.elapsed? r.elapsed+" jour(s) écoulé(s) dans cette période":"Période à venir")+'</p></article><div class="arc-domains">'+items.map(([name,value,sub])=>'<article class="arc-card"><h3>'+name+'</h3><div class="arc-big">'+e(r.elapsed?value:"—")+'</div><p>'+e(sub)+'</p></article>').join("")+'</div><p class="arc-muted">Bilan automatique des données présentes dans MyHub, même si un module est actuellement masqué. Aucun objectif ni aucune tâche n’est créé automatiquement.</p>';
+  const range=reviewRange(anchor,kind),r=reviewData(data,range,today),prev=reviewData(data,previousRange(range,kind,today),today);
+  const items=[
+   ["tracker",r.score===null?"—":r.score+" %",r.expected?r.answered+" / "+r.expected+" saisies attendues (jours terminés)":"Pas de calendrier historique fiable",r.score,prev.score],
+   ["sport",r.sport,duration(r.sportMinutes)+(r.planned?" · "+r.plannedDone+"/"+r.planned+" prévues validées":""),r.sport,prev.sport],
+   ["tasks",r.tasks,r.dueDone+" / "+r.due+" échéances réalisées à la fin de la période",r.tasks,prev.tasks],
+   ["timeclock",duration(r.workMinutes),"Temps pointé",null,null],
+   ["learning",duration(r.learning),"Temps enregistré",null,null],
+   ["objectives",r.objectives,"Objectifs terminés",r.objectives,prev.objectives]
+  ];
+  const list=advice(),history=(data.moduleData||[]).filter(x=>x.type==="advice"&&x.module==="construction").sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  const latest=previousWeek(today).start;
+  return '<div class="arc-toolbar arc-review-controls"><label>Vue <select id="arc-kind">'+[["week","Semaine"],["month","Mois"],["year","Année"]].map(([k,n])=>'<option value="'+k+'" '+(kind===k?"selected":"")+'>'+n+'</option>').join("")+'</select></label><label>Date <input id="arc-anchor" type="date" value="'+anchor+'"></label><button class="arc-quiet" data-latest>Dernière semaine</button></div>'+
+  '<article class="arc-card arc-period"><h3>'+e(dateLabel(range.start))+' – '+e(dateLabel(range.end))+'</h3><p>'+(r.elapsed?r.elapsed+" jour(s) écoulé(s)"+(range.end>=today?" · période en cours":""):"Période à venir")+'</p></article><div class="arc-domains">'+items.filter(([id])=>active.has(id)).map(([id,value,sub,current,old])=>'<article class="arc-card"><h3>'+REVIEW_MODULES.find(m=>m[0]===id)[1]+'</h3><div class="arc-big">'+e(r.elapsed?value:"—")+'</div><p>'+e(sub)+'</p>'+(r.elapsed&&prev.elapsed&&current!=null&&old!=null&&(current||old)?'<small>Précédent : '+old+(id==="tracker"?" %":"")+' · '+(current-old>0?"+":"")+(current-old)+(id==="tracker"?" pts":"")+'</small>':"")+'</article>').join("")+'</div>'+
+  '<p class="arc-muted">Comparaison avec la période précédente, à durée écoulée comparable. Les N/A sont renseignés mais exclus du taux de réussite. Les habitudes sans date de création fiable ne sont pas comptées dans les oublis. Réglages actuels appliqués à l’historique.</p>'+
+  '<h3>Conseils pour la semaine</h3><p class="arc-muted">À partir du '+e(dateLabel(latest))+' et des échéances actuelles. Rien ne change sans ton accord.</p>'+
+  (list.length?list.map((a,i)=>'<article class="arc-card"><h3>'+e(a.title)+'</h3><p>'+e(a.reason)+'</p><p><strong>'+e(a.proposal.title||a.target?.title||"")+'</strong> · '+e(dateLabel(a.proposal.date))+'</p><div class="arc-advice-actions"><button class="arc-primary" data-advice="'+i+'">Voir et valider</button><button class="arc-quiet" data-defer="'+i+'">Plus tard</button><button class="arc-quiet" data-ignore="'+i+'">Ignorer</button></div></article>').join(""):'<article class="arc-card"><p>Aucun conseil prioritaire non traité pour cette semaine.</p></article>')+
+  '<details class="arc-card"><summary>Historique des décisions ('+history.length+')</summary>'+history.slice(0,30).map((h,i)=>'<div class="arc-history"><strong>'+e(h.title)+'</strong><p>'+e(({accepted:"Validé",ignored:"Ignoré",postponed:"Reporté",undone:"Annulé"})[h.status]||h.status)+' · '+e(dateLabel(h.week))+'</p>'+(h.status==="accepted"?'<p>'+e(h.before?.targetDate||h.before?.dueDate||"Nouvel élément")+' → '+e(h.after?.targetDate||h.after?.dueDate||"")+'</p><button class="arc-quiet" data-undo="'+i+'">Annuler cette action</button>':"")+'</div>').join("")+'</details>';
+ }
+ async function handleAdvice(a,status,proposal=a.proposal){
+  try{const actual=await getModuleActivationState();if(!actual.activeIds.includes(a.source))throw Error("Le module n’est plus actif.");await decideAdvice(a,status,proposal,today);notice=status==="accepted"?"Action enregistrée.":status==="postponed"?"Conseil reporté : réévalué la semaine prochaine.":"Conseil ignoré pour cette semaine.";await reloadReview();}catch(err){notice=err.message;draw();}
+ }
+ function confirmAdvice(a){
+  openModal('<div class="arc arc-modal"><div class="modal-head"><h2>'+e(a.title)+'</h2><button class="icon-btn" id="arc-advice-close">×</button></div><p>'+e(a.reason)+'</p><p>Avant : '+e(a.type==="deadline"?a.target.targetDate:a.type==="reschedule"?a.target.dueDate:"Aucun élément créé")+'</p><form id="arc-advice-form">'+(a.proposal.title?'<label>Nom <input name="title" maxlength="'+(a.type==="milestone"?120:160)+'" required value="'+e(a.proposal.title)+'"></label>':"")+'<label>Nouvelle date <input type="date" name="date" min="'+today+'" required value="'+a.proposal.date+'"></label><button class="arc-primary" type="submit">Confirmer la modification</button></form></div>');
+  const root=document.getElementById("modal-root");root.querySelector("#arc-advice-close").onclick=closeModal;
+  root.querySelector("#arc-advice-form").onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target);closeModal();await handleAdvice(a,"accepted",{date:fd.get("date"),title:fd.get("title")});};
  }
  function draw(){
   if(!alive())return;remember={year,tab};
@@ -79,7 +104,15 @@ export async function renderConstruction(container){
   const met=container.querySelector("#arc-metric");if(met)met.onchange=()=>{metric=met.value;selected="";draw();};
   container.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{selected=b.dataset.day;container.querySelectorAll(".arc-selected").forEach(x=>x.classList.remove("arc-selected"));b.classList.add("arc-selected");const detail=container.querySelector("#arc-day-detail");detail.innerHTML='<strong>'+e(dateLabel(selected))+'</strong><p>'+e(dayText(selected))+'</p>';detail.scrollIntoView({block:"nearest",behavior:"smooth"});});
   const k=container.querySelector("#arc-kind");if(k)k.onchange=()=>{kind=k.value;draw();};
-  const a=container.querySelector("#arc-anchor");if(a)a.onchange=()=>{if(a.value&&a.value.startsWith(String(year)+"-")){anchor=a.value;draw();}};
+  const a=container.querySelector("#arc-anchor");if(a)a.onchange=()=>{if(a.value&&/^\d{4}-\d{2}-\d{2}$/.test(a.value)){anchor=a.value;draw();}};
+  if(tab==="review"){
+   const l=container.querySelector("[data-latest]");if(l)l.onclick=()=>{kind="week";anchor=previousWeek(today).start;draw();};
+   const list=advice(),history=(data.moduleData||[]).filter(x=>x.type==="advice"&&x.module==="construction").sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
+   container.querySelectorAll("[data-advice]").forEach(b=>b.onclick=()=>confirmAdvice(list[Number(b.dataset.advice)]));
+   container.querySelectorAll("[data-defer]").forEach(b=>b.onclick=()=>handleAdvice(list[Number(b.dataset.defer)],"postponed"));
+   container.querySelectorAll("[data-ignore]").forEach(b=>b.onclick=()=>handleAdvice(list[Number(b.dataset.ignore)],"ignored"));
+   container.querySelectorAll("[data-undo]").forEach(b=>b.onclick=async()=>{if(!confirm("Annuler cette modification ?"))return;try{await undoAdvice(history[Number(b.dataset.undo)].id);notice="Modification annulée.";await reloadReview();}catch(err){notice=err.message;draw();}});
+  }
  }
  function form(title,html,change){
   if(busy)return;

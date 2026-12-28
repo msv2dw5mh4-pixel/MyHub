@@ -234,3 +234,9 @@ Les données ne sont pas stockées dans le dépôt GitHub.
 - message d'erreur explicite si IndexedDB refuse l'écriture ;
 - meilleure gestion des changements de version IndexedDB ;
 - aucun changement de schéma : DB version 20 conservée.
+
+## V36.0 — Progression
+- Construction Arc > Bilans : dernière semaine terminée, mois ou année, indicateurs par module actif et comparaison sur durée comparable. Les N/A comptent comme saisie, pas comme réussite. Les habitudes manuelles sans date de création ne sont pas assimilées à des oublis.
+- Conseils fondés sur les données locales : tâches en retard, saisies Tracker manquantes, planning sportif à vérifier, échéances et jalons d'objectifs. Les échéances d'objectifs liées à des tâches, actions ou jalons ne sont pas modifiées automatiquement. Les changements proposés restent modifiables avant validation. Historique local et annulation protégée si la donnée n'a pas changé.
+- Notifications : catégorie Bilan hebdomadaire, lundi 08:00 Paris par défaut lorsque Construction Arc est actif. Horaire et jour personnalisables. Test dédié. Rapport agrégé optionnel ; si l'app n'a pas synchronisé récemment, un rappel générique reste programmé.
+- Mise à jour : sauvegarder MyHub, déployer d'abord le Worker V36 dans le Worker Cloudflare existant (conserver D1, secrets, Cron et domaine), puis remplacer les fichiers du site GitHub Pages par le ZIP complet. Pas de changement de schéma SQLite/IndexedDB. Ouvrir MyHub, vérifier V36.0, activer Construction Arc, synchroniser puis tester le rappel weekly depuis Notifications.

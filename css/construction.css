@@ -68,3 +68,6 @@ html[data-theme="dark"] .arc{--arc-green:#86efac}
 .arc-error{color:var(--mh-danger)!important}
 @media(max-width:350px){.arc-domains,.arc-months{grid-template-columns:1fr}.arc-tabs button{font-size:11px}}
 @media(min-width:700px){.arc-domains{grid-template-columns:repeat(4,minmax(0,1fr))}.arc-months{grid-template-columns:repeat(3,minmax(0,1fr))}.arc-day{font-size:12px!important}.arc-wheel{grid-template-columns:1fr 240px}}
+.arc-advice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.arc-history{border-top:1px solid var(--border);padding:12px 0}
+.arc-review-controls{flex-wrap:wrap}
