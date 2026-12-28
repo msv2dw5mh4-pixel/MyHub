@@ -44,6 +44,44 @@ export function requestNewTrackerItem() {
   setTimeout(() => showItemModal(), 120);
 }
 
+// Saisie rapide : mêmes entrées et mêmes règles que dans le Tracker.
+export function requestTrackerToday(){
+  currentView="today";selectedDate=todayISO();todayFilter="all";
+  window.dispatchEvent(new CustomEvent("myhub:navigate",{detail:"tracker"}));
+}
+export async function showQuickTracker(){
+  const date=todayISO(),data=await getTrackerData(),entries=getDateEntries(data.entries,date);
+  const categories=new Set(data.categories.map(c=>c.id));
+  const items=data.items.filter(i=>categories.has(i.categoryId)&&i.type==="habit"&&!i.automationMetric&&trackerItemScheduled(i,date));
+  openModal(`<div class="modal-head"><h2>Habitudes du jour</h2><button class="icon-btn" id="qt-close" aria-label="Fermer">×</button></div>
+    <p class="muted">${formatDate(date)} · chaque réponse est enregistrée immédiatement.</p>
+    <div class="qa-tracker-list">${items.map((item,index)=>`<article class="qa-tracker-row"><strong>${escapeHtml(item.name)}</strong><div class="tracker-choice" data-qt-index="${index}">${[["yes","Oui"],["no","Non"],["na","N/A"]].map(([value,label])=>`<button type="button" class="${entries.get(item.id)?.value===value?"active-"+value:""}" aria-pressed="${entries.get(item.id)?.value===value}" data-qt-value="${value}">${label}</button>`).join("")}</div></article>`).join("")||"<p>Aucune habitude manuelle prévue aujourd’hui.</p>"}</div>
+    <p class="muted" role="status" id="qt-status"></p><button class="ghost-btn" id="qt-full">Ouvrir le Tracker complet</button>`);
+  const root=document.getElementById("modal-root"),status=root.querySelector("#qt-status");
+  root.querySelector("#qt-close").onclick=closeModal;
+  root.querySelector("#qt-full").onclick=()=>{closeModal();requestTrackerToday();};
+  let busy=false;
+  root.querySelectorAll("[data-qt-index]").forEach(row=>row.querySelectorAll("[data-qt-value]").forEach(button=>button.onclick=async()=>{
+    if(busy)return;
+    const item=items[Number(row.dataset.qtIndex)],value=button.dataset.qtValue;
+    if(!item||!["yes","no","na"].includes(value))return;
+    if(todayISO()!==date){status.textContent="La date a changé. Rouvre le Tracker.";return;}
+    busy=true;const buttons=[...root.querySelectorAll("[data-qt-value]")];buttons.forEach(b=>b.disabled=true);
+    try{
+      const latest=await getOne("trackerItems",item.id);
+      const category=latest?await getOne("trackerCategories",latest.categoryId):null;
+      if(todayISO()!==date||!latest||!category||category.active===false||latest.active===false||latest.type!=="habit"||latest.automationMetric||!trackerItemScheduled(latest,date))throw new Error("Cette habitude a changé. Rouvre le Tracker.");
+      await saveEntry(date,item.id,value);
+      if(root.contains(status)){
+        row.querySelectorAll("[data-qt-value]").forEach(b=>{const selected=b.dataset.qtValue===value;b.className=selected?"active-"+value:"";b.setAttribute("aria-pressed",String(selected));});
+        status.textContent="Réponse enregistrée.";
+      }
+      window.dispatchEvent(new CustomEvent("myhub:data-changed"));
+    }catch(err){if(root.contains(status))status.textContent=err.message||"Impossible d’enregistrer.";}
+    finally{busy=false;buttons.forEach(b=>b.disabled=false);}
+  }));
+}
+
 async function renderCurrentView() {
   if (!lastContainer) return;
   const shell = lastContainer.querySelector("#tracker-shell") || lastContainer;

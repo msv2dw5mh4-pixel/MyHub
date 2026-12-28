@@ -1,3 +1,18 @@
+# MyHub V35.2 — Fluidité
+
+Mettre à jour à la même adresse GitHub Pages après export d'une sauvegarde JSON. Aucun changement de schéma IndexedDB, de Worker Cloudflare, de logo ni de grille des widgets. Le réglage des raccourcis est stocké dans settings (dashboard.shortcuts.v1), inclus dans les sauvegardes. Les raccourcis existants sont conservés par défaut.
+
+- Sur un widget, utiliser le petit bouton en haut à droite pour son action dédiée. Le reste de la carte ouvre le module comme avant.
+- Accueil > Modifier > Personnaliser les raccourcis, ou bouton + > Favoris > Modifier : choisir et ordonner 12 favoris au maximum. Le widget en affiche 2, 4 ou 6 selon sa taille. Les favoris des modules désactivés sont masqués sans être supprimés.
+- Tracker : les habitudes manuelles planifiées aujourd'hui sont disponibles avec Oui, Non, N/A ; les autres types et habitudes automatiques restent dans le module complet. Chaque réponse est enregistrée immédiatement.
+- Badgeuse : arrivée, pause, reprise et fin de journée via une fenêtre de pointage. Une journée terminée ne peut plus être écrasée ; utiliser une période manuelle pour la compléter. Le nom de temps est obligatoire et prérempli comme auparavant.
+- Sport : reprendre la séance en cours ou choisir un programme. Tâches : modifier une tâche personnelle depuis le widget, créer une tâche et choisir aujourd'hui/demain/sans date. Les tâches automatiques restent gérées par leurs modules. Un lien non chargé ou hors liste active est conservé.
+- Les autres boutons ouvrent les formulaires existants. Le nouvel événement depuis les raccourcis est prérempli à la date du jour ; les relations fournies au formulaire Planning sont conservées.
+
+Le design V35.1 a été validé par Louis. Les nouveaux contrôles nécessitent une vérification sur iPhone.
+
+--- 
+
 # MyHub V35.1 — Minimal
 
 Refonte graphique globale des 21 modules, de l’accueil, de la recherche et des réglages. Palette dédiée par module, affichage compact, couleurs de statut distinctes, mode clair et sombre. Aucun changement de schéma IndexedDB, de serveur Cloudflare ni de disposition de widgets enregistrée. Sauvegarder avant le déploiement et conserver la même URL.

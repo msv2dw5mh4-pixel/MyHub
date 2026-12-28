@@ -1,11 +1,12 @@
-import "./core/task_modal_guard.js";
+import {openImmediateTaskModal} from "./core/task_modal_guard.js";
+import {ACTIONS,actionById,actionAvailable,loadFavorites,visibleFavorites,editFavorites} from "./core/quick_actions.js";
 import { renderDashboard } from "./modules/dashboard.js";
 import { renderConstruction } from "./modules/construction.js";
 import { renderStats } from "./modules/stats.js";
-import { renderTasks, showAddTaskModal } from "./modules/tasks.js";
+import { renderTasks, showQuickTasks } from "./modules/tasks.js";
 import { renderStock, requestNewProduct } from "./modules/stock.js";
-import { renderTracker, requestNewTrackerItem, syncTrackerForToday } from "./modules/tracker.js";
-import { renderSport, requestNewSportActivity } from "./modules/sport.js";
+import { renderTracker, requestNewTrackerItem, syncTrackerForToday, showQuickTracker } from "./modules/tracker.js";
+import { renderSport, requestNewSportActivity, prepareWorkoutShortcut, openWorkoutStarter } from "./modules/sport.js";
 import { renderObjectives, requestNewObjective } from "./modules/objectives.js";
 import { renderPlanning, requestNewPlanningEvent } from "./modules/planning.js";
 import { renderMaintenance, requestNewMaintenanceAsset } from "./modules/maintenance.js";
@@ -20,11 +21,11 @@ import { renderMeals, requestNewMeal, ensureMealsSeeded } from "./modules/meals.
 import { renderShopping, requestNewShoppingItem } from "./modules/shopping.js";
 import { renderRental, requestNewRentalBooking } from "./modules/rental.js";
 import { renderNotifications, startMyHubReminderScheduler, clearMyHubBadge } from "./modules/notifications.js";
-import { renderTimeclock } from "./modules/timeclock.js";
+import { renderTimeclock, showQuickTimeclock } from "./modules/timeclock.js";
 import { renderModules } from "./modules/modules.js";
 import { renderSettings } from "./modules/settings.js";
 import { renderSearch } from "./modules/search.js";
-import { openModal, closeModal } from "./core/ui.js";
+import { openModal, closeModal, escapeHtml, todayISO } from "./core/ui.js";
 import { syncRecurringObjectiveTasks } from "./core/objective_tasks.js";
 import { syncMaintenanceTasks } from "./core/maintenance_tasks.js";
 import { syncDocumentTasks } from "./core/document_tasks.js";
@@ -88,199 +89,60 @@ async function navigate(routeName) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+// Tous les accès rapides réutilisent les formulaires et les modules d'origine.
+const quickHandlers={
+  "new-task":()=>openImmediateTaskModal({returnRoute:currentRoute}),
+  "quick-tasks":showQuickTasks,
+  "quick-tracker":showQuickTracker,
+  "quick-clock":showQuickTimeclock,
+  "workout":async()=>{const ongoing=await prepareWorkoutShortcut();await navigate("sport");if(!ongoing&&currentRoute==="sport")await openWorkoutStarter();},
+  "new-stock":()=>requestNewProduct(),
+  "new-tracker":()=>requestNewTrackerItem(),
+  "new-sport":()=>requestNewSportActivity({date:todayISO()}),
+  "new-objective":()=>requestNewObjective(),
+  "new-planning":()=>requestNewPlanningEvent({date:todayISO()}),
+  "new-maintenance":()=>requestNewMaintenanceAsset(),
+  "new-living":()=>requestNewLivingItem(),
+  "new-document":()=>requestNewDocument(),
+  "new-budget":()=>requestNewBudgetEntry(),
+  "new-project":()=>requestNewProject(),
+  "new-learning":()=>requestNewLearningTopic(),
+  "new-idea":()=>requestNewIdea(),
+  "new-person":()=>requestNewPerson(),
+  "new-rental":()=>requestNewRentalBooking(),
+  "new-meal":()=>requestNewMeal(),
+  "new-shopping":()=>requestNewShoppingItem({stayOnPage:currentRoute==="dashboard"})
+};
+let quickBusy=false;
+async function runQuickAction(id){
+  if(quickBusy)return;
+  quickBusy=true;
+  const origin=currentRoute;
+  try{
+    const active=new Set((await getModuleActivationState()).activeIds),action=actionById.get(id);
+    if(!action||!actionAvailable(id,active)||origin!==currentRoute)return;
+    if(action.kind==="route")await navigate(id);
+    else await quickHandlers[id]?.();
+  }catch(err){console.error("Action rapide",err);alert("Impossible d’ouvrir cette action. Réessaie.");}
+  finally{quickBusy=false;}
+}
+window.addEventListener("myhub:quick-action",event=>runQuickAction(event.detail));
 async function showQuickAdd() {
-  openModal(`
-    <div class="modal-head">
-      <div>
-        <p class="eyebrow">AJOUT RAPIDE</p>
-        <h2>Ajouter</h2>
-      </div>
-      <button class="icon-btn" id="quick-add-close">×</button>
-    </div>
-
-    <div class="list">
-      <button class="list-item" id="quick-add-task" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">✓</div>
-        <div class="task-main">
-          <div class="task-title">Nouvelle tâche</div>
-          <div class="task-desc">Ajouter une tâche, une échéance ou un rappel.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-stock" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">📦</div>
-        <div class="task-main">
-          <div class="task-title">Nouveau produit</div>
-          <div class="task-desc">Ajouter un bien dans Stock & Marge.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-tracker" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">✅</div>
-        <div class="task-main">
-          <div class="task-title">Nouvelle ligne Tracker</div>
-          <div class="task-desc">Ajouter une habitude ou une valeur au Tracker.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-sport" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🏅</div>
-        <div class="task-main">
-          <div class="task-title">Activité sportive</div>
-          <div class="task-desc">Ajouter rapidement du foot, une course, du tennis ou autre.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-objective" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🎯</div>
-        <div class="task-main">
-          <div class="task-title">Nouvel objectif</div>
-          <div class="task-desc">Créer un objectif, une échéance et des jalons.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-planning" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">📅</div>
-        <div class="task-main">
-          <div class="task-title">Nouvel événement</div>
-          <div class="task-desc">Ajouter un rendez-vous ou un événement personnel au Planning.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-maintenance" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🔧</div>
-        <div class="task-main">
-          <div class="task-title">Nouveau bien à entretenir</div>
-          <div class="task-desc">Ajouter une voiture, un vélo, un équipement ou du matériel.</div>
-        </div>
-      </button>
-
-
-      <button class="list-item" id="quick-add-living" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🌿</div>
-        <div class="task-main">
-          <div class="task-title">Aquarium ou plante</div>
-          <div class="task-desc">Ajouter un bac, une plante ou un suivi du vivant.</div>
-        </div>
-      </button>
-
-      <button class="list-item" id="quick-add-document" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">📂</div>
-        <div class="task-main"><div class="task-title">Nouveau document</div><div class="task-desc">Ajouter un document important ou une échéance.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-budget" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">💰</div>
-        <div class="task-main"><div class="task-title">Nouveau mouvement</div><div class="task-desc">Ajouter un revenu, une dépense ou de l'épargne.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-project" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🏠</div>
-        <div class="task-main"><div class="task-title">Nouveau projet</div><div class="task-desc">Regrouper tâches, budget, documents et objectifs.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-learning" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🧠</div>
-        <div class="task-main"><div class="task-title">Nouvel apprentissage</div><div class="task-desc">Suivre une compétence, une formation ou une langue.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-idea" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">💡</div>
-        <div class="task-main"><div class="task-title">Capturer une idée</div><div class="task-desc">Ajouter une idée à l'Inbox pour la traiter plus tard.</div></div>
-      </button>
-
-
-
-      <button class="list-item" id="quick-add-rental" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🛢️</div>
-        <div class="task-main"><div class="task-title">Nouvelle location</div><div class="task-desc">Réserver un ou plusieurs tonneaux pour un locataire.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-meal" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🍽️</div>
-        <div class="task-main"><div class="task-title">Nouveau repas</div><div class="task-desc">Ajouter un plat à la bibliothèque Repas.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-shopping" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">🛒</div>
-        <div class="task-main"><div class="task-title">Article de courses</div><div class="task-desc">Ajouter rapidement quelque chose à acheter.</div></div>
-      </button>
-
-      <button class="list-item" id="quick-add-person" style="width:100%;text-align:left;cursor:pointer">
-        <div style="font-size:24px">👥</div>
-        <div class="task-main"><div class="task-title">Nouvelle personne</div><div class="task-desc">Ajouter quelqu'un, ses groupes, son anniversaire et tes notes.</div></div>
-      </button>
-    </div>
-  `);
-
-  const activation = await getModuleActivationState();
-  const activeIds = new Set(activation.activeIds);
-  const quickModuleMap = {
-    "quick-add-task": "tasks",
-    "quick-add-stock": "stock",
-    "quick-add-tracker": "tracker",
-    "quick-add-sport": "sport",
-    "quick-add-objective": "objectives",
-    "quick-add-planning": "planning",
-    "quick-add-maintenance": "maintenance",
-    "quick-add-living": "living",
-    "quick-add-document": "documents",
-    "quick-add-budget": "budget",
-    "quick-add-project": "projects",
-    "quick-add-learning": "learning",
-    "quick-add-idea": "ideas",
-    "quick-add-person": "people",
-    "quick-add-rental": "rental",
-    "quick-add-meal": "meals",
-    "quick-add-shopping": "shopping"
-  };
-  Object.entries(quickModuleMap).forEach(([buttonId, moduleId]) => {
-    const button = document.getElementById(buttonId);
-    if (button && !activeIds.has(moduleId)) button.remove();
-  });
-
-  document.getElementById("quick-add-close").addEventListener("click", closeModal);
-  document.getElementById("quick-add-task")?.addEventListener("click", () => {
-    closeModal();
-    showAddTaskModal();
-  });
-  document.getElementById("quick-add-stock")?.addEventListener("click", () => {
-    closeModal();
-    requestNewProduct();
-  });
-  document.getElementById("quick-add-tracker")?.addEventListener("click", () => {
-    closeModal();
-    requestNewTrackerItem();
-  });
-  document.getElementById("quick-add-sport")?.addEventListener("click", () => {
-    closeModal();
-    requestNewSportActivity();
-  });
-  document.getElementById("quick-add-objective")?.addEventListener("click", () => {
-    closeModal();
-    requestNewObjective();
-  });
-  document.getElementById("quick-add-planning")?.addEventListener("click", () => {
-    closeModal();
-    requestNewPlanningEvent();
-  });
-  document.getElementById("quick-add-maintenance")?.addEventListener("click", () => {
-    closeModal();
-    requestNewMaintenanceAsset();
-  });
-  document.getElementById("quick-add-living")?.addEventListener("click", () => {
-    closeModal();
-    requestNewLivingItem();
-  });
-  document.getElementById("quick-add-document")?.addEventListener("click", () => { closeModal(); requestNewDocument(); });
-  document.getElementById("quick-add-budget")?.addEventListener("click", () => { closeModal(); requestNewBudgetEntry(); });
-  document.getElementById("quick-add-project")?.addEventListener("click", () => { closeModal(); requestNewProject(); });
-  document.getElementById("quick-add-learning")?.addEventListener("click", () => { closeModal(); requestNewLearningTopic(); });
-  document.getElementById("quick-add-idea")?.addEventListener("click", () => { closeModal(); requestNewIdea(); });
-  document.getElementById("quick-add-person")?.addEventListener("click", () => { closeModal(); requestNewPerson(); });
-  document.getElementById("quick-add-rental")?.addEventListener("click", () => { closeModal(); requestNewRentalBooking(); });
-  document.getElementById("quick-add-meal")?.addEventListener("click", () => { closeModal(); requestNewMeal(); });
-  document.getElementById("quick-add-shopping")?.addEventListener("click", () => { closeModal(); requestNewShoppingItem(); });
+  const origin=currentRoute;
+  let active,favorites;
+  try{const [state,saved]=await Promise.all([getModuleActivationState(),loadFavorites()]);active=new Set(state.activeIds);favorites=saved;}
+  catch(err){alert("Impossible de charger les raccourcis.");return;}
+  if(origin!==currentRoute)return;
+  const fav=visibleFavorites(favorites,active,12),available=ACTIONS.filter(a=>a.kind==="action"&&actionAvailable(a.id,active)&&!fav.some(f=>f.id===a.id));
+  const buttons=items=>items.map(a=>`<button type="button" class="list-item qa-menu-row" data-qa-action="${a.id}"><span>${escapeHtml(a.icon)}</span><strong>${escapeHtml(a.label)}</strong><span>›</span></button>`).join("");
+  openModal(`<div class="modal-head"><h2>Actions rapides</h2><button class="icon-btn" id="qa-menu-close" aria-label="Fermer">×</button></div>
+    <div class="qa-section-head"><h3>Favoris</h3><button class="ghost-btn" id="qa-menu-edit">Modifier</button></div>
+    <div class="qa-favorite-list">${buttons(fav)||"<p>Aucun favori.</p>"}</div>
+    <h3>Autres actions</h3><div class="qa-favorite-list">${buttons(available)||"<p>Aucune autre action disponible.</p>"}</div>`);
+  const root=document.getElementById("modal-root");
+  root.querySelector("#qa-menu-close").onclick=closeModal;
+  root.querySelector("#qa-menu-edit").onclick=()=>editFavorites(favorites,active,()=>showQuickAdd());
+  root.querySelectorAll("[data-qa-action]").forEach(b=>b.onclick=()=>{closeModal();runQuickAction(b.dataset.qaAction);});
 }
 
 document.querySelectorAll(".nav-item[data-route]").forEach(btn => {
@@ -323,17 +185,17 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForServiceWorker) return;
-    if (sessionStorage.getItem("myhub-sw-reloaded-v35.1") === "1") return;
+    if (sessionStorage.getItem("myhub-sw-reloaded-v35.2") === "1") return;
 
     reloadingForServiceWorker = true;
-    sessionStorage.setItem("myhub-sw-reloaded-v35.1", "1");
+    sessionStorage.setItem("myhub-sw-reloaded-v35.2", "1");
     window.location.reload();
   });
 
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./service-worker.js?v=35.1",
+        "./service-worker.js?v=35.2",
         { updateViaCache: "none" }
       );
 

@@ -59,6 +59,15 @@ export async function renderSport(container) {
   await renderCurrentView();
 }
 
+// Préparer la bonne vue, puis laisser l’application attendre son rendu.
+export async function prepareWorkoutShortcut(){
+  const sessions=await getAll("sportSessions");
+  const session=sessions.find(s=>s.status==="in_progress");
+  currentView=session?"workout":"today";currentSessionId=session?.id||null;
+  return Boolean(session);
+}
+export async function openWorkoutStarter(){return showStartWorkoutModal();}
+
 export function requestNewSportActivity(preset = {}) {
   currentView = "today";
   window.dispatchEvent(new CustomEvent("myhub:navigate", { detail: "sport" }));
@@ -930,7 +939,7 @@ async function showStartWorkoutModal() {
     if (!program) return;
     if (!exercises.length) return alert("Ce programme ne contient encore aucun exercice.");
 
-    const existing = data.sessions.find(s => s.status === "in_progress");
+    const existing = (await getAll("sportSessions")).find(s => s.status === "in_progress");
     if (existing) return alert("Une séance est déjà en cours. Termine-la ou abandonne-la avant d'en démarrer une nouvelle.");
 
     const workoutExercises = exercises.map(exercise => workoutExerciseSnapshot(exercise, data));

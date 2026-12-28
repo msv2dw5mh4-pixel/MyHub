@@ -1,4 +1,4 @@
-const CACHE = "myhub-v35-1-minimal";
+const CACHE = "myhub-v35-2-fluidite";
 
 const ASSETS = [
   "./",
@@ -30,6 +30,7 @@ const ASSETS = [
   "./js/app.js",
   "./js/core/db.js",
   "./js/core/dashboard_layout.js",
+  "./js/core/quick_actions.js",
   "./js/core/construction.js",
   "./js/core/notification_center.js",
   "./js/core/version.js",

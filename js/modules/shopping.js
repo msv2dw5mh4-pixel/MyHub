@@ -85,6 +85,6 @@ export async function renderShopping(container) {
   container.querySelector("#shopping-clear-all")?.addEventListener("click",async()=>{if(!confirm("Vider toute la liste de courses ?"))return;for(const item of rows)await deleteOne("shoppingItems",item.id);window.dispatchEvent(new CustomEvent("myhub:data-changed"));await rerender();});
 }
 
-export function requestNewShoppingItem() {
-  showShoppingItemModal(null, async () => window.dispatchEvent(new CustomEvent("myhub:navigate", { detail: "shopping" })));
+export function requestNewShoppingItem({stayOnPage=false}={}) {
+  return showShoppingItemModal(null, stayOnPage?null:async () => window.dispatchEvent(new CustomEvent("myhub:navigate", { detail: "shopping" })));
 }

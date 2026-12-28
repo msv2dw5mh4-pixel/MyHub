@@ -279,13 +279,15 @@ function groupedLabels(days, start, end) {
     .map(([label, ms]) => ({ label, ms }));
 }
 
-async function punch(label) {
+async function punch(label, expected = null) {
   const date = todayISO();
-  const current = await getOne("moduleData", dayId(date)).catch(() => null);
+  const current = await getOne("moduleData", dayId(date));
+  if(expected&&(expected.date!==date||expected.status!==(current?.status||"idle")||expected.updatedAt!==(current?.updatedAt||null)))throw new Error("Le pointage a changé. Rouvre la badgeuse.");
+  if(current?.status==="finished")throw new Error("Journée déjà terminée. Ajoute une période manuelle pour la compléter.");
   const time = nowIso();
   const cleanLabel = await saveLastLabel(label);
 
-  if (!current || current.status === "finished") {
+  if (!current) {
     const day = {
       id: dayId(date),
       module: "timeclock",
@@ -359,8 +361,10 @@ async function punch(label) {
   return current;
 }
 
-async function finishDay() {
-  const day = await getToday();
+async function finishDay(expected = null) {
+  const date=todayISO();
+  const day = await getOne("moduleData",dayId(date));
+  if(expected&&(expected.date!==date||expected.status!==(day?.status||"idle")||expected.updatedAt!==(day?.updatedAt||null)))throw new Error("Le pointage a changé. Rouvre la badgeuse.");
   if (!day || day.status === "finished") return day;
 
   const time = nowIso();
@@ -475,7 +479,8 @@ function historyRow(day) {
 }
 
 function currentAction(day) {
-  if (!day || day.status === "finished") {
+  if (day?.status === "finished") return {label:"Journée terminée",hint:"Ajoute une période manuelle si nécessaire.",className:"limit",disabled:true};
+  if (!day) {
     return {
       label: "Pointer mon arrivée",
       hint: "Le premier clic démarre ta journée.",
@@ -833,6 +838,35 @@ async function showDayEditor(day, container) {
   });
 }
 
+export async function showQuickTimeclock(){
+  const date=todayISO(),[day,config]=await Promise.all([getOne("moduleData",dayId(date)),getConfig()]);
+  const action=currentAction(day),expected={date,status:day?.status||"idle",updatedAt:day?.updatedAt||null};
+  const label=day?.status==="working"?(day.segments||[]).findLast(s=>!s.end)?.label||config.lastLabel:config.lastLabel;
+  openModal(`<div class="modal-head"><h2>Pointage rapide</h2><button class="icon-btn" id="qc-close" aria-label="Fermer">×</button></div>
+    <div class="qa-clock"><strong>${elapsedClock(day?workMs(day):0)}</strong><span>${escapeHtml(dayStatusLabel(day))}</span></div>
+    <form class="form-grid" id="qc-form"><div class="field"><label for="qc-label">Nom du temps</label><input id="qc-label" maxlength="80" required value="${escapeHtml(label||"Travail")}" ${action.disabled||day?.status==="working"?"disabled":""}></div>
+    <button class="primary-btn" id="qc-punch" type="submit" ${action.disabled?"disabled":""}>${escapeHtml(action.label)}</button>
+    ${day&&day.status!=="finished"?'<button class="danger-btn" id="qc-finish" type="button">Terminer la journée</button>':""}
+    <p class="muted" role="status" id="qc-status">${escapeHtml(action.hint)}</p></form><button class="ghost-btn" id="qc-full">Ouvrir la badgeuse</button>`);
+  const root=document.getElementById("modal-root"),$=s=>root.querySelector(s),form=$("#qc-form"),status=$("#qc-status");
+  let busy=false;
+  $("#qc-close").onclick=closeModal;
+  $("#qc-full").onclick=()=>{closeModal();window.dispatchEvent(new CustomEvent("myhub:navigate",{detail:"timeclock"}));};
+  async function run(finish){
+    if(busy)return;
+    if(finish&&!confirm("Terminer ta journée maintenant ?"))return;
+    busy=true;const buttons=[...form.querySelectorAll("button:not(:disabled)")];buttons.forEach(b=>b.disabled=true);
+    try{
+      if(finish)await finishDay(expected);else await punch($("#qc-label").value,expected);
+      if(root.contains(form))closeModal();
+      window.dispatchEvent(new CustomEvent("myhub:data-changed"));
+    }catch(err){if(root.contains(form))status.textContent=err.message||"Pointage impossible.";}
+    finally{busy=false;buttons.forEach(b=>b.disabled=false);}
+  }
+  form.onsubmit=event=>{event.preventDefault();if(!action.disabled)run(false);};
+  $("#qc-finish")?.addEventListener("click",()=>run(true));
+}
+
 export async function renderTimeclock(container) {
   if (liveTimer) {
     clearInterval(liveTimer);
@@ -986,9 +1020,14 @@ export async function renderTimeclock(container) {
   });
 
   container.querySelector("#timeclock-punch")?.addEventListener("click", async () => {
-    await punch(labelInput?.value);
-    await renderTimeclock(container);
-    window.dispatchEvent(new CustomEvent("myhub:data-changed"));
+    const btn=container.querySelector("#timeclock-punch");
+    if(!btn||btn.disabled)return;
+    btn.disabled=true;
+    try{
+      await punch(labelInput?.value,{date:todayISO(),status:today?.status||"idle",updatedAt:today?.updatedAt||null});
+      await renderTimeclock(container);
+      window.dispatchEvent(new CustomEvent("myhub:data-changed"));
+    }catch(err){alert(err.message||"Pointage impossible.");await renderTimeclock(container);}
   });
 
   container.querySelector("#timeclock-change-label")?.addEventListener("click", async () => {

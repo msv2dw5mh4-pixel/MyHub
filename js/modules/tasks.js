@@ -1,5 +1,7 @@
+import {openImmediateTaskModal} from "../core/task_modal_guard.js";
 import {
   getAll,
+  getOne,
   putOne,
   deleteOne
 } from "../core/db.js";
@@ -935,6 +937,30 @@ export async function showAddTaskModal(preset = {}) {
         submitButton.textContent = editing ? "Enregistrer" : "Créer";
       }
     }
+  });
+}
+
+// Éditer une tâche personnelle sans perdre le contexte de l’accueil.
+export async function showQuickTasks(){
+  const returnRoute=document.documentElement.dataset.route||"dashboard";
+  const activation=await getModuleActivationState(),active=new Set(activation.activeIds);
+  const rows=(await getAll("tasks")).filter(t=>!t.done&&taskAllowedByModules(t,active)&&!isAutomaticTask(t))
+    .sort((a,b)=>String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999")));
+  openModal(`<div class="modal-head"><h2>Tâches à traiter</h2><button class="icon-btn" id="qa-tasks-close" aria-label="Fermer">×</button></div>
+    <div class="qa-favorite-list">${rows.map((task,i)=>`<button class="list-item qa-task-row" type="button" data-qa-task="${i}"><span><strong>${escapeHtml(task.title||"Sans titre")}</strong><small>${escapeHtml(task.dueDate?formatDate(task.dueDate):"Sans échéance")}</small></span><span>›</span></button>`).join("")||"<p>Aucune tâche personnelle ouverte.</p>"}</div>
+    <button class="primary-btn" id="qa-task-new">Nouvelle tâche</button><button class="ghost-btn" id="qa-task-all">Toutes les tâches</button><p class="muted" id="qa-task-status" role="status"></p>`);
+  const root=document.getElementById("modal-root"),status=root.querySelector("#qa-task-status");
+  root.querySelector("#qa-tasks-close").onclick=closeModal;
+  root.querySelector("#qa-task-new").onclick=()=>openImmediateTaskModal({returnRoute});
+  root.querySelector("#qa-task-all").onclick=()=>{closeModal();activeFilter="all";activeFolder="all";taskSearch="";objectiveContextId=null;window.dispatchEvent(new CustomEvent("myhub:navigate",{detail:"tasks"}));};
+  root.querySelectorAll("[data-qa-task]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{const id=rows[Number(b.dataset.qaTask)]?.id,task=id?await getOne("tasks",id):null;
+      if(!root.contains(status))return;
+      if(!task||isAutomaticTask(task))throw new Error("Cette tâche ne peut plus être modifiée ici.");
+      openImmediateTaskModal({...task,returnRoute});
+    }catch(err){if(root.contains(status))status.textContent=err.message||"Tâche indisponible.";}
+    finally{b.disabled=false;}
   });
 }
 

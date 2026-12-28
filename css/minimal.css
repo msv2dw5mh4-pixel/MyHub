@@ -415,3 +415,24 @@ html[data-theme] .objectives-hero .objective-progress-meta,
 html[data-theme] .sport-live-head .eyebrow{color:var(--muted)!important}
 html[data-theme] .mh-workout-toggle{width:100%;margin-top:8px;min-height:44px}
 .mh-center-options{display:grid;gap:12px;padding-top:8px}
+
+/* V35.2 — accès rapides, sans changer la grille ni la charte Minimal. */
+html[data-theme] .dw-has-quick .dw-widget-head{padding-right:34px}
+html[data-theme] .dw-quick-action{position:absolute;top:8px;right:8px;width:36px;height:36px;border:1px solid var(--border);border-radius:9px;background:var(--surface-soft);color:var(--module-color,var(--text));font-size:19px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0}
+.qa-favorite-list,.qa-tracker-list{display:grid;gap:6px;margin:8px 0 14px}
+.qa-favorite-row{display:flex;align-items:center;gap:5px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.qa-favorite-row>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:650}
+.qa-favorite-row>button{flex:none;padding:6px 8px!important;min-width:34px}
+.qa-menu-row,.qa-task-row{display:flex;align-items:center;text-align:left;width:100%;gap:10px;min-height:44px;background:var(--surface);color:var(--text);border-color:var(--border)}
+.qa-menu-row>strong,.qa-task-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.qa-task-row small{display:block;color:var(--muted);margin-top:3px}
+.qa-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qa-tracker-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,48%);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.qa-tracker-row>strong{font-size:14px;overflow-wrap:anywhere}
+.qa-tracker-row .tracker-choice{display:flex;width:100%;min-width:0}
+.qa-tracker-row .tracker-choice button{flex:1;min-width:0;padding:8px 3px;min-height:40px}
+.qa-clock{display:grid;text-align:center;gap:6px;padding:12px}
+.qa-clock strong{font-size:clamp(32px,9vw,52px);font-variant-numeric:tabular-nums;color:var(--text)}
+.qa-clock span{color:var(--muted);font-weight:650}
+.qa-date-options{display:flex;flex-wrap:wrap;gap:6px}
+.qa-date-options button{flex:1 0 auto}

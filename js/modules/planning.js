@@ -29,7 +29,7 @@ export async function renderPlanning(container) {
 
 export function requestNewPlanningEvent(preset = {}) {
   window.dispatchEvent(new CustomEvent("myhub:navigate", { detail: "planning" }));
-  setTimeout(() => showEventModal(null, { date: preset.date || selectedDate || todayISO() }), 120);
+  setTimeout(() => showEventModal(null, { ...preset, date: preset.date || selectedDate || todayISO() }), 120);
 }
 
 function tabs(active) {

@@ -36,11 +36,14 @@ function fillSelect(selectId, items, emptyLabel, getLabel, selectedValue = "") {
     }
   }
 
+  if(selectedValue&&!items.some(item=>String(item?.id||"")===selectedValue)){
+    options.push(`<option value="${escapeHtml(selectedValue)}" selected>Lien existant (hors liste active)</option>`);
+  }
   select.innerHTML = options.join("");
   select.disabled = false;
 }
 
-async function hydrateTaskLinks(preset = {}) {
+async function hydrateTaskLinks(preset = {}, form = null) {
   const status = document.getElementById("task-links-status");
 
   try {
@@ -53,6 +56,7 @@ async function hydrateTaskLinks(preset = {}) {
       safeGetAll("livingPlants")
     ]);
 
+    if(form&&document.getElementById("task-fast-form")!==form)return;
     fillSelect(
       "task-objective-fast",
       objectives
@@ -139,12 +143,13 @@ async function hydrateTaskLinks(preset = {}) {
 }
 
 
-async function hydrateTaskFolderSelect(preset = {}) {
+async function hydrateTaskFolderSelect(preset = {}, form = null) {
   const select = document.getElementById("task-folder-fast");
   if (!select) return;
 
   try {
     const folders = await getTaskFolders();
+    if(form&&document.getElementById("task-fast-form")!==form)return;
     const selected = preset.folder || DEFAULT_TASK_FOLDER;
     const values = [...new Set([DEFAULT_TASK_FOLDER, ...folders, selected].filter(Boolean))];
 
@@ -232,6 +237,7 @@ export function openImmediateTaskModal(preset = {}) {
         </div>
       </div>
 
+      <div class="qa-date-options"><button type="button" class="ghost-btn" data-fast-date="0">Aujourd’hui</button><button type="button" class="ghost-btn" data-fast-date="1">Demain</button><button type="button" class="ghost-btn" data-fast-date="none">Sans date</button></div>
       <details>
         <summary style="cursor:pointer;font-weight:700">Liens optionnels</summary>
         <p id="task-links-status" class="muted" style="margin:8px 0">
@@ -291,6 +297,13 @@ export function openImmediateTaskModal(preset = {}) {
     .getElementById("task-fast-cancel")
     ?.addEventListener("click", closeModal);
 
+  const currentForm=document.getElementById("task-fast-form");
+  currentForm?.querySelectorAll("[data-fast-date]").forEach(button=>button.onclick=()=>{
+    const input=currentForm.querySelector("#task-due-fast");
+    if(button.dataset.fastDate==="none"){input.value="";return;}
+    const date=new Date();date.setDate(date.getDate()+Number(button.dataset.fastDate));
+    input.value=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  });
   document
     .getElementById("task-fast-form")
     ?.addEventListener("submit", async event => {
@@ -302,7 +315,9 @@ export function openImmediateTaskModal(preset = {}) {
       const title = String(fd.get("title") || "").trim();
       if (!title) return;
 
-      const livingLink = String(fd.get("livingLink") || "");
+      // Disabled selectors are not submitted; keep the existing relation until the user can edit it.
+      const linked=(name,old)=>fd.has(name)?String(fd.get(name)||"")||null:old||null;
+      const livingLink = fd.has("livingLink")?String(fd.get("livingLink")||""):(preset.livingEntityType&&preset.livingEntityId?`${preset.livingEntityType}:${preset.livingEntityId}`:"");
       const [livingEntityType, livingEntityId] = livingLink.includes(":")
         ? livingLink.split(":")
         : [null, null];
@@ -322,10 +337,10 @@ export function openImmediateTaskModal(preset = {}) {
         priority: String(fd.get("priority") || preset.priority || "medium"),
         dueDate: String(fd.get("dueDate") || ""),
         reminderAt: String(fd.get("reminderAt") || ""),
-        objectiveId: String(fd.get("objectiveId") || "") || null,
-        projectId: String(fd.get("projectId") || "") || null,
-        assetId: String(fd.get("assetId") || "") || null,
-        personId: String(fd.get("personId") || "") || null,
+        objectiveId: linked("objectiveId",preset.objectiveId),
+        projectId: linked("projectId",preset.projectId),
+        assetId: linked("assetId",preset.assetId||preset.maintenanceAssetId),
+        personId: linked("personId",preset.personId),
         livingEntityType,
         livingEntityId,
         done: preset.done === true,
@@ -371,8 +386,8 @@ export function openImmediateTaskModal(preset = {}) {
     });
 
   // Chargements secondaires : ils ne bloquent jamais l'ouverture du formulaire.
-  hydrateTaskFolderSelect(preset);
-  hydrateTaskLinks(preset);
+  hydrateTaskFolderSelect(preset,currentForm);
+  hydrateTaskLinks(preset,currentForm);
 
   setTimeout(() => {
     document.getElementById("task-title-fast")?.focus();

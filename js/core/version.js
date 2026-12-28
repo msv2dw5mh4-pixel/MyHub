@@ -1,14 +1,12 @@
-export const APP_VERSION = "V35.1";
+export const APP_VERSION = "V35.2";
 export const RELEASE_INFO = {
-  "version": "V35.1",
-  "date": "28 décembre 2026",
-  "title": "MyHub Minimal",
-  "summary": "Charte commune pour tous les modules, accents propres, interface compacte et thèmes uniformes.",
-  "details": [
-    "Nouvelle présentation commune, mode clair et sombre, logo Genesis.",
-    "Couleur propre à chaque module, y compris les widgets et le catalogue.",
-    "Tracker, Badgeuse, Sport et Notifications : écrans du quotidien simplifiés.",
-    "Cartes, listes, contrôles et formulaires homogénéisés pour tous les modules.",
-    "Fonctionnalités, données, relations, sauvegardes et notifications conservées."
+  version:"V35.2",date:"28 décembre 2026",title:"MyHub Fluidité",
+  summary:"Actions rapides, favoris personnalisables, saisie et édition facilitées.",
+  details:[
+    "Boutons d'action sur les widgets, sans modifier la disposition.",
+    "Favoris personnalisables dans le widget Raccourcis et le bouton +.",
+    "Badgeuse et habitudes manuelles du jour directement depuis l'accueil.",
+    "Édition des tâches personnelles et raccourcis d'échéance ; protection des liens lors du chargement.",
+    "Sport : reprendre ou lancer une séance. Protection des journées de badgeuse terminées."
   ]
 };

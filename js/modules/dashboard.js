@@ -1,10 +1,10 @@
+import {loadFavorites,visibleFavorites,actionById,editFavorites,dispatchQuickAction} from "../core/quick_actions.js";
 import {getConstructionSummary} from "../core/construction.js";
 import {getAll,getOne,getDb} from "../core/db.js";
 import {getModuleActivationState} from "../core/modules.js";
 import {escapeHtml as e,todayISO,openModal,closeModal} from "../core/ui.js";
 import {DASHBOARD_KEY,SIZES,SIZE_LABELS,DEFAULT_LAYOUT,WIDGETS,widgetById,normalizeLayout,visibleLayout,widgetAvailable,moveWidget,changeSize,addWidget,gridPositions} from "../core/dashboard_layout.js";
 import {getTasksSummary} from "./tasks.js";
-import {openImmediateTaskModal} from "../core/task_modal_guard.js";
 import {getTrackerSummary} from "./tracker.js";
 import {getSportSummary} from "./sport.js";
 import {getTimeclockSummary} from "./timeclock.js";
@@ -104,14 +104,15 @@ async function readWidget(id,active){
   }
   return summaries[id](active);
 }
-function shortcutMarkup(size,active){
-  const actions=[["new-task","＋","Tâche"],["timeclock","◷","Badgeuse"],["tracker","✓","Tracker"],["sport","🏋","Sport"],["modules","▦","Modules"],["settings","⚙","Réglages"]]
-    .filter(([id])=>["new-task","modules","settings"].includes(id)||active.has(id));
+const widgetActions={tasks:"quick-tasks",tracker:"quick-tracker",timeclock:"quick-clock",sport:"workout",planning:"new-planning",objectives:"new-objective",projects:"new-project",ideas:"new-idea",budget:"new-budget",stock:"new-stock",maintenance:"new-maintenance",people:"new-person",learning:"new-learning",documents:"new-document",living:"new-living",rental:"new-rental",meals:"new-meal",shopping:"new-shopping"};
+function shortcutMarkup(size,active,favorites){
   const n=size==="small"?2:size==="wide"?4:6;
-  return `<div class="dw-shortcuts">${actions.slice(0,n).map(([id,icon,label])=>`<button type="button" class="dw-shortcut" data-action="${id}"><span>${icon}</span><small>${label}</small></button>`).join("")}</div>`;
+  const actions=visibleFavorites(favorites,active,n);
+  return `<div class="dw-shortcuts">${actions.map(a=>`<button type="button" class="dw-shortcut" data-action="${a.id}" aria-label="${e(a.label)}"><span>${e(a.icon)}</span><small>${e(a.short)}</small></button>`).join("")||'<button class="ghost-btn" id="dw-shortcut-empty">Choisir les favoris</button>'}</div>`;
 }
-function widgetMarkup(w,data,editing,active,visible){
+function widgetMarkup(w,data,editing,active,visible,favorites){
   const def=widgetById.get(w.id),size=w.size;
+  const quick=!editing?actionById.get(widgetActions[w.id]):null;
   const idx=visible.findIndex(v=>v.id===w.id);
   const position=`grid-column:${w.col}/span ${w.width};grid-row:${w.row}/span ${w.height}`;
   const detail=size==="large"&&data?.rows?.length?`<div class="dw-details">${data.rows.slice(0,5).map(([label,value])=>`<div><span>${e(label??"")}</span><strong>${e(value??"—")}</strong></div>`).join("")}</div>`:"";
@@ -119,21 +120,21 @@ function widgetMarkup(w,data,editing,active,visible){
   const metric=data?`<div class="dw-value">${e(data.value)}</div><div class="dw-sub">${e(data.sub)}</div>${progress}`:"<div class='dw-sub'>Chargement…</div>";
   const wideRows=size==="wide"&&data?.rows?.length?`<div class="dw-wide-extra">${data.rows.slice(0,2).map(([label,value])=>`<div><small>${e(label??"")}</small><strong>${e(value??"—")}</strong></div>`).join("")}</div>`:"";
   const body=wideRows?`<div class="dw-wide-body"><div class="dw-wide-main">${metric}</div>${wideRows}</div>`:metric+detail;
-  const header=`<div class="dw-widget-head"><span class="dw-icon">${e(def.icon)}</span><strong>${e(def.name)}</strong>${!editing&&def.route?'<span class="dw-chevron" aria-hidden="true">›</span>':""}</div>`;
+  const header=`<div class="dw-widget-head"><span class="dw-icon">${e(def.icon)}</span><strong>${e(def.name)}</strong>${!editing&&def.route&&!quick?'<span class="dw-chevron" aria-hidden="true">›</span>':""}</div>`;
   const controls=editing?`<div class="dw-edit-controls">
     <select aria-label="Taille de ${e(def.name)}" data-size="${w.id}">${SIZES.map(s=>`<option value="${s}" ${size===s?"selected":""}>${SIZE_LABELS[s]}</option>`).join("")}</select>
     <div class="dw-move-controls"><button type="button" data-move="-1" aria-label="Déplacer ${e(def.name)} avant" ${idx===0?"disabled":""}>←</button><button type="button" class="dw-drag" data-drag="${w.id}" aria-label="Glisser ${e(def.name)}" title="Faire glisser">⠿</button><button type="button" data-move="1" aria-label="Déplacer ${e(def.name)} après" ${idx===visible.length-1?"disabled":""}>→</button><button type="button" data-remove="${w.id}" aria-label="Retirer ${e(def.name)}">×</button></div>
     </div>`:"";
-  const content=editing?header+controls:w.id==="shortcuts"?header+shortcutMarkup(size,active):def.route?`<button type="button" class="dw-open" data-open="${def.route}">${header}${body}</button>`:header+body;
-  return `<article class="dw-widget dw-${size} dw-tone-${def.tone} ${editing?"dw-editing":""}" data-widget="${w.id}" style="${position}">${content}</article>`;
+  const content=editing?header+controls:w.id==="shortcuts"?header+shortcutMarkup(size,active,favorites):def.route?`<button type="button" class="dw-open" data-open="${def.route}">${header}${body}</button>`:header+body;
+  return `<article class="dw-widget dw-${size} dw-tone-${def.tone} ${editing?"dw-editing":""} ${quick?"dw-has-quick":""}" data-widget="${w.id}" style="${position}">${content}${quick?`<button type="button" class="dw-quick-action" data-action="${quick.id}" title="${e(quick.label)}" aria-label="${e(quick.label)}">${quick.id==="quick-tasks"?"✎":quick.id==="workout"?"▶":e(quick.icon)}</button>`:""}</article>`;
 }
 let renderId=0;
 export async function renderDashboard(container){
   const id=++renderId;
   const alive=()=>id===renderId&&document.documentElement.dataset.route==="dashboard";
   container.innerHTML='<section class="dw-shell"><p class="dw-loading">Chargement de ton accueil…</p></section>';
-  let activation,saved;
-  try{[activation,saved]=await Promise.all([getModuleActivationState(),getOne("settings",DASHBOARD_KEY)]);}
+  let activation,saved,favorites;
+  try{[activation,saved,favorites]=await Promise.all([getModuleActivationState(),getOne("settings",DASHBOARD_KEY),loadFavorites()]);}
   catch{if(alive())container.innerHTML='<p class="dw-loading">Impossible de charger l’accueil. Réouvre MyHub.</p>';return;}
   if(!alive())return;
   const active=new Set(activation.activeIds);
@@ -150,9 +151,9 @@ export async function renderDashboard(container){
     const hidden=layout.length-visible.length;
     container.innerHTML=`<section class="dw-shell">
       <header class="dw-header"><div><h2 class="mh-dashboard-greeting">Mon espace</h2><p>${e(date)}</p></div><button type="button" class="dw-edit-button" id="dw-edit" ${busy?"disabled":""}>${editing?"Terminer":"✎ Modifier"}</button></header>
-      ${editing?`<div class="dw-editbar"><button type="button" id="dw-add" ${busy?"disabled":""}>＋ Ajouter un widget</button><button type="button" id="dw-reset" ${busy?"disabled":""}>Réinitialiser</button></div><p class="dw-hint">Glisse une poignée sur un autre bloc ou utilise les flèches. Choisis Petit, Long ou Grand.</p>${hidden?`<p class="dw-hint">${hidden} widget(s) masqué(s) : module désactivé.</p>`:""}`:""}
+      ${editing?`<div class="dw-editbar"><button type="button" id="dw-add" ${busy?"disabled":""}>＋ Ajouter un widget</button><button type="button" id="dw-reset" ${busy?"disabled":""}>Réinitialiser</button></div><button type="button" class="ghost-btn" id="dw-favorites">Personnaliser les raccourcis</button><p class="dw-hint">Glisse une poignée sur un autre bloc ou utilise les flèches. Choisis Petit, Long ou Grand.</p>${hidden?`<p class="dw-hint">${hidden} widget(s) masqué(s) : module désactivé.</p>`:""}`:""}
       <p class="dw-status" role="status" ${notice?"":"hidden"}>${e(notice)}</p>
-      <div class="dw-grid-wrap"><div class="dw-grid">${gridPositions(visible).map(w=>widgetMarkup(w,models.get(w.id),editing,active,visible)).join("")}</div></div>
+      <div class="dw-grid-wrap"><div class="dw-grid">${gridPositions(visible).map(w=>widgetMarkup(w,models.get(w.id),editing,active,visible,favorites)).join("")}</div></div>
       ${visible.length?"":'<div class="dw-empty">Ton accueil est vide. <button type="button" id="dw-empty-add">Ajouter un widget</button></div>'}
       ${editing&&visible.length?'<button type="button" class="dw-add-bottom" id="dw-add-bottom">＋ Ajouter un widget</button>':""}
       </section>`;
@@ -163,7 +164,10 @@ export async function renderDashboard(container){
     $("#dw-empty-add")?.addEventListener("click",()=>{editing=true;render();showCatalog();});
     $("#dw-reset")?.addEventListener("click",()=>{if(confirm("Rétablir les widgets par défaut ? Tes données et modules ne seront pas modifiés."))save(normalizeLayout(DEFAULT_LAYOUT));});
     container.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>nav(b.dataset.open));
-    container.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>b.dataset.action==="new-task"?openImmediateTaskModal():nav(b.dataset.action));
+    container.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>dispatchQuickAction(b.dataset.action));
+    const showFavorites=()=>editFavorites(favorites,active,next=>{favorites=next;render();});
+    $("#dw-favorites")?.addEventListener("click",showFavorites);
+    $("#dw-shortcut-empty")?.addEventListener("click",showFavorites);
     if(!editing)return;
     container.querySelectorAll("[data-size]").forEach(s=>s.onchange=()=>save(changeSize(layout,s.dataset.size,s.value)));
     container.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>save(layout.filter(w=>w.id!==b.dataset.remove)));
