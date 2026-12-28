@@ -133,7 +133,7 @@ export async function renderNotifications(container) {
   container.innerHTML=`
     <section class="notification-module">
       <div class="notification-hero">
-        <div><h2>🔔 C’est l’heure de compléter MyHub</h2>
+        <div><h2>Rappel quotidien MyHub</h2>
           <p>Un rappel sur ton téléphone, même lorsque MyHub est fermé.</p></div>
         <label class="notification-switch" aria-label="Activer le rappel programmé">
           <input id="notification-enabled" type="checkbox" ${settings.enabled?"checked":""}>
@@ -141,23 +141,7 @@ export async function renderNotifications(container) {
         </label>
       </div>
       <section class="notification-card">
-        <div class="notification-status">
-          <div><span>Connexion Cloudflare</span><strong id="push-server-status">Vérification…</strong></div>
-          <span id="push-status-badge" class="push-status-badge">Connexion</span>
-        </div>
-        <div class="field">
-          <label for="push-token">Jeton d’accès (MYHUB_ACCESS_TOKEN)</label>
-          <input id="push-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="push-connect-feedback" placeholder="Coller le jeton généré sur ton Mac">
-        </div>
-        <button type="button" class="primary-btn" id="push-connect">${CONNECT_LABEL}</button>
-        <div class="push-connect-feedback" id="push-connect-feedback" role="status" aria-live="polite">Saisis ton jeton puis appuie sur Vérifier.</div>
-        <p class="notification-small">Le jeton reste sur cet appareil et ne figure pas dans les sauvegardes. Ne colle pas la clé VAPID privée.</p>
-        <div class="notification-status"><div><span>Autorisation système</span><strong id="push-permission">${permissionText()}</strong></div></div>
-        <button class="primary-btn" id="push-activate" disabled>Activer les notifications sur cet appareil</button>
-        <button class="ghost-btn" id="push-disconnect" disabled>Déconnecter cet appareil</button>
-      </section>
-      <section class="notification-card">
-        <h3>Quand me rappeler ?</h3>
+        <h3>Horaire et jours</h3>
         <div class="field notification-time-field">
           <label for="notification-time">Heure de Paris</label>
           <input type="time" id="notification-time" value="${escapeHtml(settings.time||"20:30")}">
@@ -174,7 +158,7 @@ export async function renderNotifications(container) {
         <p id="push-remote" class="notification-small">Aucune programmation vérifiée.</p>
       </section>
       <section class="notification-card">
-        <button class="notification-test-btn" id="notification-test" disabled>🔔 Tester l’envoi Cloudflare</button>
+        <button class="notification-test-btn" id="notification-test" disabled>Tester un rappel</button>
         <p class="notification-small">Le test passe par les serveurs de notifications. Il est indépendant de l’interrupteur du rappel.</p>
       </section>
       <section class="notification-info" role="status" aria-live="polite">
@@ -182,6 +166,25 @@ export async function renderNotifications(container) {
         <p id="push-feedback">Sur iPhone, ouvre MyHub depuis son icône sur l’écran d’accueil.</p>
       </section>
       <div id="notification-center"></div>
+      <details class="mh-notification-details" id="push-config" ${!readLocal(TOKEN_KEY)?"open":""}>
+        <summary>Connexion Cloudflare · <span id="push-compact-state">Vérification…</span></summary>
+      <section class="notification-card">
+        <div class="notification-status">
+          <div><span>Connexion Cloudflare</span><strong id="push-server-status">Vérification…</strong></div>
+          <span id="push-status-badge" class="push-status-badge">Connexion</span>
+        </div>
+        <div class="field">
+          <label for="push-token">Jeton d’accès (MYHUB_ACCESS_TOKEN)</label>
+          <input id="push-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="push-connect-feedback" placeholder="Coller le jeton généré sur ton Mac">
+        </div>
+        <button type="button" class="primary-btn" id="push-connect">${CONNECT_LABEL}</button>
+        <div class="push-connect-feedback" id="push-connect-feedback" role="status" aria-live="polite">Saisis ton jeton puis appuie sur Vérifier.</div>
+        <p class="notification-small">Le jeton reste sur cet appareil et ne figure pas dans les sauvegardes. Ne colle pas la clé VAPID privée.</p>
+        <div class="notification-status"><div><span>Autorisation système</span><strong id="push-permission">${permissionText()}</strong></div></div>
+        <button class="primary-btn" id="push-activate" disabled>Activer les notifications sur cet appareil</button>
+        <button class="ghost-btn" id="push-disconnect" disabled>Déconnecter cet appareil</button>
+      </section>
+      </details>
       <p class="notification-small">Une connexion Internet est nécessaire pour modifier la programmation. Masquer le module ne désactive pas un rappel déjà enregistré sur Cloudflare : désactive le rappel général et les catégories, puis enregistre avant de masquer le module.</p>
     </section>
   `;
@@ -222,6 +225,8 @@ export async function renderNotifications(container) {
   }
   function mark(text,kind="neutral",label="Non connecté") {
     status.textContent=text;badge.textContent=label;badge.dataset.state=kind;
+    $("push-compact-state").textContent=label;
+    if(kind==="bad"||kind==="error"||!token||label==="À activer"||label==="À renouveler"||label==="À réactiver")$("push-config").open=true;
   }
   function repaintDays() {
     days.forEach(d=>d.closest("label")?.classList.toggle("active",d.checked));

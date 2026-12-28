@@ -149,7 +149,7 @@ export async function renderDashboard(container){
     const visible=getVisible(),date=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
     const hidden=layout.length-visible.length;
     container.innerHTML=`<section class="dw-shell">
-      <header class="dw-header"><div><h2>Mon espace</h2><p>${e(date)}</p></div><button type="button" class="dw-edit-button" id="dw-edit" ${busy?"disabled":""}>${editing?"Terminer":"✎ Modifier"}</button></header>
+      <header class="dw-header"><div><h2 class="mh-dashboard-greeting">Mon espace</h2><p>${e(date)}</p></div><button type="button" class="dw-edit-button" id="dw-edit" ${busy?"disabled":""}>${editing?"Terminer":"✎ Modifier"}</button></header>
       ${editing?`<div class="dw-editbar"><button type="button" id="dw-add" ${busy?"disabled":""}>＋ Ajouter un widget</button><button type="button" id="dw-reset" ${busy?"disabled":""}>Réinitialiser</button></div><p class="dw-hint">Glisse une poignée sur un autre bloc ou utilise les flèches. Choisis Petit, Long ou Grand.</p>${hidden?`<p class="dw-hint">${hidden} widget(s) masqué(s) : module désactivé.</p>`:""}`:""}
       <p class="dw-status" role="status" ${notice?"":"hidden"}>${e(notice)}</p>
       <div class="dw-grid-wrap"><div class="dw-grid">${gridPositions(visible).map(w=>widgetMarkup(w,models.get(w.id),editing,active,visible)).join("")}</div></div>

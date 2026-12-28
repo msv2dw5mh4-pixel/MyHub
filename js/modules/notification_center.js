@@ -17,18 +17,19 @@ export async function renderCenter(container){
     <div class="center-heading"><h2>Notifications par module</h2><p>Choisis les rappels que tu souhaites recevoir. Tous les horaires sont en heure de Paris.</p></div>
     <div class="center-grid">${CATEGORIES.map(([kind,icon,label,desc])=>{
       const c=cfg[kind],inactive=kind!=="backup"&&!enabledModules.has(kind);
-      return `<section class="notification-card center-card" data-kind="${kind}">
+      return `<section class="notification-card center-card module-tone-${kind}" data-kind="${kind}">
         <div class="center-card-head"><span class="center-icon">${icon}</span><div><h3>${label}</h3><p class="notification-small">${desc}</p></div>
         <label class="notification-switch" aria-label="Activer les rappels ${label}"><input type="checkbox" id="nc-${kind}-enabled" ${c.enabled?"checked":""}><span></span></label></div>
         ${inactive?'<p class="notification-small">Module désactivé : rappels suspendus jusqu’à son activation.</p>':""}
         <div class="center-fields" id="nc-${kind}-fields" ${c.enabled?"":"hidden"}>
+        <details class="mh-center-details" id="nc-${kind}-options"><summary id="nc-${kind}-summary">Horaire ${c.time} · options</summary><div class="mh-center-options">
         ${time("nc-"+kind+"-time",kind==="tracker"?"Premier rappel":"Heure",c.time)}
         ${kind==="tasks"?check("nc-tasks-near","Avant l’échéance",c.near)+lead(kind,c.lead)+check("nc-tasks-due","Le jour de l’échéance",c.due)+check("nc-tasks-overdue","Chaque jour de retard, jusqu’à réalisation",c.overdue):""}
         ${kind==="objectives"?lead(kind,c.lead):""}
         ${kind==="tracker"?check("nc-tracker-second","Deuxième rappel quotidien",c.second)+`<div id="nc-tracker-second-fields" ${c.second?"":"hidden"}>${time("nc-tracker-time2","Deuxième rappel",c.time2)}</div>`:""}
         ${DETAIL_KINDS.has(kind)?check("nc-"+kind+"-details","Inclure le nom dans la notification",c.details):""}
         ${kind==="backup"?'<p class="notification-small">Utilise le délai de sauvegarde défini dans Réglages (14 jours par défaut).</p>':""}
-        </div></section>`;
+        </div></details></div></section>`;
     }).join("")}</div>
     <section class="notification-card center-save">
       <p class="notification-small">Les titres complets des tâches sont transmis à Cloudflare. Pour les autres modules, les noms ne sont transmis que si l’option correspondante est activée. Les données complètes restent sur cet appareil.</p>
@@ -52,7 +53,12 @@ export async function renderCenter(container){
   container.addEventListener("change",()=>{
     if(busy)return;dirty=true;
     statusEl.dataset.state="idle";statusEl.textContent="Modifications non enregistrées.";
-    for(const [kind] of CATEGORIES)$("nc-"+kind+"-fields").hidden=!$("nc-"+kind+"-enabled").checked;
+    for(const [kind] of CATEGORIES){
+      const fields=$("nc-"+kind+"-fields"),on=$("nc-"+kind+"-enabled").checked;
+      if(on&&fields.hidden)$("nc-"+kind+"-options").open=true;
+      fields.hidden=!on;
+      $("nc-"+kind+"-summary").textContent="Horaire "+$("nc-"+kind+"-time").value+" · options";
+    }
     $("nc-tracker-second-fields").hidden=!$("nc-tracker-second").checked;
   });
   async function run(action){

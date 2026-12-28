@@ -176,22 +176,17 @@ function scoreHero(score, essentialScore, goal) {
   const value = score.score;
   const progress = value ?? 0;
   const success = value !== null && value >= goal;
-
   return `
     <div class="tracker-score ${success?"good":""}">
-      <span>Score du jour</span>
-      <strong>${value===null?"— %":`${value} %`}</strong>
-      <div class="tracker-progress"><i style="width:${progress}%"></i></div>
-      <small>${value===null
-        ? `Réponds aux habitudes prévues · Objectif ${goal} %`
-        : `${score.yes} réussie${score.yes>1?"s":""} · ${score.no} non atteinte${score.no>1?"s":""} · Objectif ${goal} % ${success?"✓":""}`}
-      </small>
-
-      ${
-        essentialScore.total
-          ? `<div class="tracker-essential-summary"><span>⭐ Essentiel</span><strong>${essentialScore.score===null?"— %":`${essentialScore.score} %`}</strong><small>${essentialScore.yes}/${essentialScore.yes + essentialScore.no} essentiels validés</small></div>`
-          : ""
-      }
+      <div class="mh-tracker-score-main">
+        <div class="mh-score-ring" style="--score:${Math.max(0,Math.min(100,progress))}%" role="img" aria-label="${value===null?"Aucun score renseigné":value+" pour cent"}"><strong>${value===null?"—":value+" %"}</strong></div>
+        <div><span>Score du jour</span><strong class="mh-score-count">${score.yes} / ${score.yes+score.no}</strong>
+        <small>${score.yes} réussie(s) · ${score.no} non atteinte(s)
+          <br>N/A exclus · Objectif ${goal} % ${success?"✓":""}</small>
+        ${score.unanswered? `<small>${score.unanswered} à renseigner</small>`:""}
+        </div>
+      </div>
+      ${essentialScore.total ? `<div class="tracker-essential-summary"><span>⭐ Essentiel</span><strong>${essentialScore.score===null?"— %":essentialScore.score+" %"}</strong><small>${essentialScore.yes}/${essentialScore.yes+essentialScore.no} essentiels validés</small></div>`:""}
     </div>`;
 }
 
@@ -202,9 +197,9 @@ function habitButtons(item, value, automated) {
 
   return `
     <div class="tracker-choice" data-habit="${item.id}">
-      <button data-value="yes" class="${value==="yes"?"active-yes":""}">Oui</button>
-      <button data-value="no" class="${value==="no"?"active-no":""}">Non</button>
-      <button data-value="na" class="${value==="na"?"active-na":""}">N/A</button>
+      <button data-value="yes" aria-pressed="${value==="yes"}" class="${value==="yes"?"active-yes":""}">Oui</button>
+      <button data-value="no" aria-pressed="${value==="no"}" class="${value==="no"?"active-no":""}">Non</button>
+      <button data-value="na" aria-pressed="${value==="na"}" class="${value==="na"?"active-na":""}">N/A</button>
     </div>`;
 }
 
@@ -343,13 +338,13 @@ async function renderToday(shell) {
               const automated = Boolean(item.automationMetric);
 
               return `
-                <article class="tracker-item ${item.essential ? "essential" : ""}">
+                <article class="tracker-item ${item.type==="habit"&&!automated?"mh-habit-row":""} ${item.essential ? "essential" : ""}">
                   <div class="tracker-item-name">
                     ${item.essential ? "⭐ " : ""}${escapeHtml(item.name)}
                     ${automated ? `<span class="tracker-auto-badge">AUTO</span>` : ""}
                   </div>
                   <div class="tracker-item-type">
-                    ${TYPE_LABELS[item.type] || item.type}
+                    ${item.type==="habit"?"":(TYPE_LABELS[item.type] || item.type)}
                     ${item.weeklyTarget ? ` · cible ${item.weeklyTarget}×/sem.` : ""}
                     ${item.thresholdEnabled ? ` · ${thresholdLabel(item)}` : ""}
                   </div>

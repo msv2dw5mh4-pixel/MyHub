@@ -390,11 +390,9 @@ export async function renderTasks(container) {
     <section class="tasks-v371">
       <div class="tasks-v371-head">
         <div>
-          <p class="eyebrow">ORGANISATION</p>
-          <h2>Toutes les tâches</h2>
           <p>${allOpenCount} ouvertes · ${focusCount} à traiter maintenant</p>
         </div>
-        <button class="tasks-v371-add" id="add-task">＋</button>
+        <button class="tasks-v371-add" id="add-task" aria-label="Ajouter une tâche">＋</button>
       </div>
 
       <div class="tasks-v371-summary" aria-label="Résumé des tâches">

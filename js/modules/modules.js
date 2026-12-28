@@ -18,7 +18,6 @@ function moduleCard(module, active) {
       data-module-search="${normalize(`${module.name} ${module.description} ${groupName(module)}`)}">
       <button class="modules-v37-open" data-module-route="${module.route}" ${active ? "" : "disabled"}>
         <div class="modules-v37-icon">${module.icon}</div>
-        <span class="modules-v37-category">${groupName(module)}</span>
         <strong>${module.name}</strong>
         <p>${module.description}</p>
       </button>
@@ -50,9 +49,8 @@ export async function renderModules(container) {
     <section class="modules-v36">
       <div class="modules-v36-hero">
         <div>
-          <p class="eyebrow">MYHUB MODULAIRE</p>
-          <h2>Construis ton MyHub à ton rythme</h2>
-          <p>Active les outils dont tu as besoin aujourd’hui. Le reste reste disponible dans ta bibliothèque.</p>
+          <h2>Mes modules</h2>
+          <p>Active ceux dont tu as besoin.</p>
         </div>
         <div class="modules-v36-count"><strong>${activeModules.length}</strong><span>modules actifs</span></div>
       </div>
@@ -64,7 +62,7 @@ export async function renderModules(container) {
 
       <section class="modules-v36-section" data-module-section>
         <div class="modules-v36-section-head">
-          <div><h3>Mes modules</h3><p>Ceux qui font actuellement partie de ton MyHub.</p></div>
+          <div><h3>Actifs</h3></div>
           <span>${activeModules.length}</span>
         </div>
         <div class="modules-v36-grid">
@@ -74,7 +72,7 @@ export async function renderModules(container) {
 
       <section class="modules-v36-section modules-v36-library" data-module-section>
         <div class="modules-v36-section-head">
-          <div><h3>Bibliothèque</h3><p>Modules disponibles à activer quand tu en as besoin.</p></div>
+          <div><h3>Bibliothèque</h3></div>
           <span>${availableModules.length}</span>
         </div>
         <div class="modules-v36-grid">
@@ -84,7 +82,7 @@ export async function renderModules(container) {
 
       <div class="modules-v36-note">
         <strong>Aucune suppression de données</strong>
-        <p>Tu peux désactiver un module aujourd’hui et le réactiver dans plusieurs mois : ses données locales seront toujours là.</p>
+        <p>Désactiver un module conserve ses données locales.</p>
       </div>
       <div class="empty" id="modules-empty" hidden>Aucun module ne correspond à cette recherche.</div>
     </section>

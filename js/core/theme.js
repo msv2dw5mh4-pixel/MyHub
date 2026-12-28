@@ -22,7 +22,7 @@ export function applyTheme(preference = getThemePreference()) {
   document.documentElement.style.colorScheme = resolved;
 
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b0d14" : "#f5f7fb");
+  if (meta) meta.setAttribute("content", resolved === "dark" ? "#0c1012" : "#f4f6f7");
 
   return { preference: safe, resolved };
 }

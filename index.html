@@ -21,38 +21,37 @@
   </script>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/genesis-180.png" />
-  <link rel="stylesheet" href="./css/style.css?v=35.0" />
-  <link rel="stylesheet" href="./css/dashboard.css?v=35.0" />
-  <link rel="stylesheet" href="./css/stats.css?v=35.0" />
-  <link rel="stylesheet" href="./css/stock.css?v=35.0" />
-  <link rel="stylesheet" href="./css/tracker.css?v=35.0" />
-  <link rel="stylesheet" href="./css/sport.css?v=35.0" />
-  <link rel="stylesheet" href="./css/objectives.css?v=35.0" />
-  <link rel="stylesheet" href="./css/planning.css?v=35.0" />
-  <link rel="stylesheet" href="./css/maintenance.css?v=35.0" />
-  <link rel="stylesheet" href="./css/living.css?v=35.0" />
-  <link rel="stylesheet" href="./css/documents.css?v=35.0" />
-  <link rel="stylesheet" href="./css/budget.css?v=35.0" />
-  <link rel="stylesheet" href="./css/projects.css?v=35.0" />
-  <link rel="stylesheet" href="./css/learning.css?v=35.0" />
-  <link rel="stylesheet" href="./css/ideas.css?v=35.0" />
-  <link rel="stylesheet" href="./css/search.css?v=35.0" />
-  <link rel="stylesheet" href="./css/people.css?v=35.0" />
-  <link rel="stylesheet" href="./css/meals.css?v=35.0" />
-  <link rel="stylesheet" href="./css/rental.css?v=35.0" />
-  <link rel="stylesheet" href="./css/notifications.css?v=35.0" />
-  <link rel="stylesheet" href="./css/timeclock.css?v=35.0" />
-  <link rel="stylesheet" href="./css/construction.css?v=35.0" />
-  <link rel="stylesheet" href="./css/theme.css?v=35.0" />
+  <link rel="stylesheet" href="./css/style.css?v=35.1" />
+  <link rel="stylesheet" href="./css/dashboard.css?v=35.1" />
+  <link rel="stylesheet" href="./css/stats.css?v=35.1" />
+  <link rel="stylesheet" href="./css/stock.css?v=35.1" />
+  <link rel="stylesheet" href="./css/tracker.css?v=35.1" />
+  <link rel="stylesheet" href="./css/sport.css?v=35.1" />
+  <link rel="stylesheet" href="./css/objectives.css?v=35.1" />
+  <link rel="stylesheet" href="./css/planning.css?v=35.1" />
+  <link rel="stylesheet" href="./css/maintenance.css?v=35.1" />
+  <link rel="stylesheet" href="./css/living.css?v=35.1" />
+  <link rel="stylesheet" href="./css/documents.css?v=35.1" />
+  <link rel="stylesheet" href="./css/budget.css?v=35.1" />
+  <link rel="stylesheet" href="./css/projects.css?v=35.1" />
+  <link rel="stylesheet" href="./css/learning.css?v=35.1" />
+  <link rel="stylesheet" href="./css/ideas.css?v=35.1" />
+  <link rel="stylesheet" href="./css/search.css?v=35.1" />
+  <link rel="stylesheet" href="./css/people.css?v=35.1" />
+  <link rel="stylesheet" href="./css/meals.css?v=35.1" />
+  <link rel="stylesheet" href="./css/rental.css?v=35.1" />
+  <link rel="stylesheet" href="./css/notifications.css?v=35.1" />
+  <link rel="stylesheet" href="./css/timeclock.css?v=35.1" />
+  <link rel="stylesheet" href="./css/construction.css?v=35.1" />
+  <link rel="stylesheet" href="./css/theme.css?v=35.1" />
+  <link rel="stylesheet" href="./css/minimal.css?v=35.1" />
 </head>
 <body>
   <div id="app">
     <header class="topbar">
-      <div>
-        <p class="eyebrow">MYHUB</p>
-        <h1 id="page-title">Tableau de bord</h1>
-      </div>
-      <div class="topbar-actions"><button class="icon-btn" id="search-btn" aria-label="Rechercher">⌕</button><button class="icon-btn" id="settings-btn" aria-label="Réglages">⚙️</button></div>
+      <div class="mh-brand"><img src="./assets/icons/genesis-180.png" alt="" width="34" height="34"><span>MyHub</span></div>
+      <div class="topbar-actions"><button class="icon-btn mh-search-icon" id="search-btn" aria-label="Rechercher"><span aria-hidden="true"></span></button><button class="icon-btn" id="settings-btn" aria-label="Réglages">⚙</button></div>
+      <h1 id="page-title">Tableau de bord</h1>
     </header>
 
     <main id="view" class="view" aria-live="polite"></main>
@@ -69,13 +68,13 @@
         <span>▦</span><small>Modules</small>
       </button>
       <button class="nav-item" data-route="settings">
-        <span>☰</span><small>Plus</small>
+        <span>☰</span><small>Réglages</small>
       </button>
     </nav>
   </div>
 
   <div id="modal-root"></div>
 
-  <script type="module" src="./js/app.js?v=35.0"></script>
+  <script type="module" src="./js/app.js?v=35.1"></script>
 </body>
 </html>

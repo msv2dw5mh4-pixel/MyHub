@@ -510,10 +510,15 @@ function currentAction(day) {
   };
 }
 
+function elapsedClock(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60].map(n=>String(n).padStart(2,"0")).join(":");
+}
+
 function startLiveRefresh(container) {
   if (liveTimer) clearInterval(liveTimer);
   liveTimer = setInterval(() => {
-    if (!document.body.contains(container)) {
+    if (!document.body.contains(container) || !container.querySelector(".timeclock-module")) {
       clearInterval(liveTimer);
       liveTimer = null;
       return;
@@ -530,7 +535,7 @@ function startLiveRefresh(container) {
 
     const elapsed = container.querySelector("#timeclock-live-work");
     const dayData = container._timeclockCurrentDay;
-    if (elapsed && dayData) elapsed.textContent = humanDuration(workMs(dayData));
+    if (elapsed && dayData) elapsed.textContent = elapsedClock(workMs(dayData));
   }, 1000);
 }
 
@@ -858,18 +863,12 @@ export async function renderTimeclock(container) {
   container.innerHTML = `
     <section class="timeclock-module">
       <div class="timeclock-hero ${dayStatusClass(today)}">
-        <div class="timeclock-hero-top">
-          <div>
-            <p class="eyebrow">BADGEUSE</p>
-            <h2 id="timeclock-live-clock">${new Intl.DateTimeFormat("fr-FR", { hour:"2-digit", minute:"2-digit", second:"2-digit" }).format(new Date())}</h2>
-          </div>
-          <span class="timeclock-state">${escapeHtml(dayStatusLabel(today))}</span>
-        </div>
-
         <div class="timeclock-current">
           <span>Temps travaillé aujourd’hui</span>
-          <strong id="timeclock-live-work">${humanDuration(todayTotal)}</strong>
+          <strong id="timeclock-live-work">${elapsedClock(todayTotal)}</strong>
+          <span class="timeclock-state">${escapeHtml(dayStatusLabel(today))}</span>
           <small>${today?.arrivedAt ? `Arrivée ${localTime(today.arrivedAt)} · Pause ${humanDuration(pauseMs(today))}` : "Aucune arrivée enregistrée"}</small>
+          <small>Heure actuelle : <span id="timeclock-live-clock">${new Intl.DateTimeFormat("fr-FR", {hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())}</span></small>
         </div>
       </div>
 
@@ -877,7 +876,6 @@ export async function renderTimeclock(container) {
         <div class="timeclock-manual-head">
           <div>
             <strong>Pointage</strong>
-            <span>Badge normalement, ou ajoute une période oubliée manuellement.</span>
           </div>
           <button class="ghost-btn" id="timeclock-add-manual">+ Période manuelle</button>
         </div>
@@ -895,7 +893,7 @@ export async function renderTimeclock(container) {
         ${today && today.status !== "finished" ? `
           <div class="timeclock-secondary-actions">
             ${today.status === "working" ? `<button class="ghost-btn" id="timeclock-change-label">Changer de temps maintenant</button>` : ""}
-            <button class="danger-btn" id="timeclock-finish-day">Terminer ma journée</button>
+            <button class="danger-btn" id="timeclock-finish-day">Terminer la journée</button>
           </div>
         ` : ""}
       </section>
@@ -968,7 +966,7 @@ export async function renderTimeclock(container) {
 
       <div class="timeclock-local-note">
         <strong>Indépendant et local</strong>
-        <p>La Badgeuse n’alimente aucun autre module MyHub. Ses données restent sur ton appareil et sont incluses dans la sauvegarde MyHub.</p>
+        <p>Les pointages restent sur cet appareil et sont inclus dans la sauvegarde et les bilans Construction Arc.</p>
       </div>
     </section>
   `;

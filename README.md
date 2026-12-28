@@ -1,3 +1,12 @@
+# MyHub V35.1 — Minimal
+
+Refonte graphique globale des 21 modules, de l’accueil, de la recherche et des réglages. Palette dédiée par module, affichage compact, couleurs de statut distinctes, mode clair et sombre. Aucun changement de schéma IndexedDB, de serveur Cloudflare ni de disposition de widgets enregistrée. Sauvegarder avant le déploiement et conserver la même URL.
+
+- Sport : par défaut, un exercice à la fois, sélection directe et navigation précédente/suivante. Le mode Tous les exercices reste disponible. Le remplacement garde sa position.
+- Badgeuse : temps travaillé affiché en heures, minutes et secondes.
+- Notifications : les options par catégorie et la connexion Cloudflare sont accessibles dans des panneaux dépliables ; le test et la programmation restent disponibles.
+- Vérification automatisée : scripts JavaScript, disposition des widgets, calculs Construction Arc, remplacement des exercices, flux Cloudflare simulé, ressources hors ligne et contraste des boutons. Rendu Safari/iPhone réel non testé.
+
 # MyHub V35.0 — Construction Arc
 
 Mise à jour complète depuis V34.1 : conserver le dépôt et son URL. Faire une sauvegarde JSON avant le déploiement. Remplacer les fichiers, commit/push et vérifier Réglages > Version. Activer Construction Arc dans Modules > Progression. La disposition des widgets existants reste inchangée ; ajouter le widget via Modifier sur l'accueil.

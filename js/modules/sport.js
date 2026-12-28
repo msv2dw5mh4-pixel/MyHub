@@ -1117,6 +1117,8 @@ async function showCorrectWorkoutTimeModal(session) {
   };
 }
 
+let workoutDisplay = {session:null, selected:null, index:0, all:false};
+
 async function renderWorkout(shell, sessionId) {
   const data = await getSportData();
   let session = data.sessions.find(s => s.id === sessionId);
@@ -1137,6 +1139,10 @@ async function renderWorkout(shell, sessionId) {
   }
 
   const sessionSets = data.sets.filter(s => s.sessionId === session.id);
+  if (workoutDisplay.session !== session.id) workoutDisplay = {session:session.id, selected:null, index:0, all:false};
+  const foundIndex = workoutExercises.findIndex(e => e.id === workoutDisplay.selected);
+  workoutDisplay.index = foundIndex >= 0 ? foundIndex : Math.max(0, Math.min(workoutDisplay.index, workoutExercises.length - 1));
+  workoutDisplay.selected = workoutExercises[workoutDisplay.index]?.id ?? null;
 
   shell.innerHTML = `
     <button class="stock-back" id="sport-workout-back">‹ Sport</button>
@@ -1161,12 +1167,17 @@ async function renderWorkout(shell, sessionId) {
       <button class="primary-btn" id="sport-add-exercise-live">+ Ajouter un exercice</button>
     </div>
 
+    ${workoutExercises.length ? `<div class="mh-workout-navigation">
+      <button class="ghost-btn" id="mh-workout-prev" aria-label="Exercice précédent">‹</button>
+      <select id="mh-workout-select" aria-label="Choisir un exercice">${workoutExercises.map((e,i)=>`<option value="${i}">${i+1}/${workoutExercises.length} · ${escapeHtml(e.name)}</option>`).join("")}</select>
+      <button class="ghost-btn" id="mh-workout-next" aria-label="Exercice suivant">›</button>
+    </div><button class="ghost-btn mh-workout-toggle" id="mh-workout-all" type="button"></button>` : ""}
     <div>
       ${workoutExercises.map((exercise, exerciseIndex) => {
         const sets = sessionSets.filter(s => s.exerciseId === exercise.id).sort((a,b) => Number(a.setNumber || 0) - Number(b.setNumber || 0));
         const suggestion = exercise.suggestion || suggestedExerciseLoad(exercise, data);
         return `
-          <section class="sport-workout-exercise" data-workout-exercise="${exercise.id}">
+          <section class="sport-workout-exercise" data-workout-exercise="${exercise.id}" ${!workoutDisplay.all&&exerciseIndex!==workoutDisplay.index?"hidden":""}>
             <div class="sport-live-exercise-head">
               <div class="sport-live-exercise-title">
                 <span class="sport-exercise-index">${exerciseIndex + 1}</span>
@@ -1220,6 +1231,26 @@ async function renderWorkout(shell, sessionId) {
   `;
 
   startWorkoutTimer(session, shell);
+  if(workoutExercises.length){
+    const select=shell.querySelector("#mh-workout-select"),prev=shell.querySelector("#mh-workout-prev"),next=shell.querySelector("#mh-workout-next"),toggle=shell.querySelector("#mh-workout-all");
+    const sections=[...shell.querySelectorAll("[data-workout-exercise]")];
+    function paintWorkoutFocus(index){
+      workoutDisplay.index=Math.max(0,Math.min(index,workoutExercises.length-1));
+      workoutDisplay.selected=workoutExercises[workoutDisplay.index].id;
+      select.value=String(workoutDisplay.index);
+      sections.forEach((section,i)=>section.hidden=!workoutDisplay.all&&i!==workoutDisplay.index);
+      prev.disabled=workoutDisplay.index===0;
+      next.disabled=workoutDisplay.index===workoutExercises.length-1;
+      toggle.textContent=workoutDisplay.all?"Afficher un seul exercice":"Afficher tous les exercices";
+      toggle.setAttribute("aria-pressed",String(workoutDisplay.all));
+    }
+    const choose=index=>{workoutDisplay.all=false;paintWorkoutFocus(index);};
+    select.onchange=()=>choose(Number(select.value));
+    prev.onclick=()=>choose(workoutDisplay.index-1);
+    next.onclick=()=>choose(workoutDisplay.index+1);
+    toggle.onclick=()=>{workoutDisplay.all=!workoutDisplay.all;paintWorkoutFocus(workoutDisplay.index);};
+    paintWorkoutFocus(workoutDisplay.index);
+  }
 
   shell.querySelector("#sport-workout-back").onclick = async () => { stopWorkoutTimer(); currentView = "today"; await renderCurrentView(); };
   shell.querySelector("#sport-correct-time").onclick = () => showCorrectWorkoutTimeModal(session);
