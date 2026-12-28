@@ -1,4 +1,4 @@
-const CACHE = "myhub-v36-0-progression";
+const CACHE = "myhub-v36-1-tracker";
 
 const ASSETS = [
   "./",
@@ -50,6 +50,7 @@ const ASSETS = [
   "./js/core/sport_catalog.js",
   "./js/core/integrity.js",
   "./js/core/tracker_automation.js",
+  "./js/core/tracker_lifecycle.js",
   "./js/core/living_tasks.js",
   "./js/core/backup.js",
   "./js/core/people_tasks.js",

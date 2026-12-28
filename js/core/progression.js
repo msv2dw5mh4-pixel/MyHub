@@ -1,3 +1,4 @@
+import {trackerStatus,trackerHistoricalScheduled,trackerRecorded,acquiredDuring} from "./tracker_lifecycle.js";
 import {getDb} from "./db.js";
 import {addDays,periodFor,dateOnly,buildMetrics,summarize} from "./construction.js";
 import {trackerItemScheduled} from "./tracker_automation.js";
@@ -16,23 +17,23 @@ export function reviewData(data,range,today){
  const metric=summarize(buildMetrics(data,today),range,today);
  const entries=new Map();
  for(const x of data.trackerEntries||[]){const k=x.date+"__"+x.itemId;if(!entries.has(k)||String(x.updatedAt||"")>=String(entries.get(k).updatedAt||""))entries.set(k,x);}
- const coverage=[];
+ const coverage=[],automatic=new Set((data.trackerEntries||[]).filter(x=>x.source==="sport"||x.source==="tracker-auto").map(x=>x.itemId));
  for(const i of data.trackerItems||[]){
   // Without a creation date, no reliable historical schedule can be inferred.
   const born=dateOnly(i.createdAt);
-  if(i.active===false||i.automationMetric||!born)continue;
+  if(i.automationMetric||automatic.has(i.id)||!born||i.type==="text"||i.scoreIncluded===false)continue;
   let expected=0,answered=0;
   for(let d=[range.start,born].sort()[1];d<=end&&d<today;d=addDays(d,1)){
-   if(!trackerItemScheduled(i,d))continue;
-   expected++;const v=entries.get(d+"__"+i.id)?.value;
-   if(v==="na"||(i.type==="habit"?["yes","no"].includes(v):v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))))answered++;
+   const entry=entries.get(d+"__"+i.id);
+   if(!trackerHistoricalScheduled(i,d,entry))continue;
+   expected++;if(trackerRecorded(i,entry))answered++;
   }
   if(expected)coverage.push({id:i.id,name:i.name||i.label||i.title||"Habitude",expected,answered});
  }
  const plans=new Map((data.sportTrainingPlans||[]).map(p=>[p.id,p]));
  const planned=(data.sportPlanSessions||[]).filter(s=>inRange(s.date,r)&&!s.skipped&&(!s.planId||plans.get(s.planId)?.active!==false&&plans.has(s.planId)));
  const due=(data.tasks||[]).filter(t=>t.source!=="sport-plan"&&inRange(t.dueDate,r));
- return {...metric,coverage,expected:coverage.reduce((n,x)=>n+x.expected,0),answered:coverage.reduce((n,x)=>n+x.answered,0),planned:planned.length,plannedDone:planned.filter(s=>s.completed).length,missed:planned.filter(s=>!s.completed&&s.date<today).length,due:due.length,dueDone:due.filter(t=>t.done&&dateOnly(t.completedAt)&&dateOnly(t.completedAt)<=end).length};
+ return {...metric,acquired:acquiredDuring(data.trackerItems||[],range.start,end),coverage,expected:coverage.reduce((n,x)=>n+x.expected,0),answered:coverage.reduce((n,x)=>n+x.answered,0),planned:planned.length,plannedDone:planned.filter(s=>s.completed).length,missed:planned.filter(s=>!s.completed&&s.date<today).length,due:due.length,dueDone:due.filter(t=>t.done&&dateOnly(t.completedAt)&&dateOnly(t.completedAt)<=end).length};
 }
 const linked=(d,id)=>["objectiveMilestones","objectiveActions","tasks"].some(k=>(d[k]||[]).some(x=>x.objectiveId===id));
 export function buildAdvice(data,active,today){
@@ -48,7 +49,7 @@ export function buildAdvice(data,active,today){
  if(active.has("tasks")){
   const t=(data.tasks||[]).filter(t=>!t.done&&(!t.source||t.source==="manual")&&!t.milestoneId&&!t.objectiveId&&t.dueDate&&t.dueDate<today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
   if(t)push("reschedule",t,"Replanifier une tâche",t.title+" : échéance dépassée.",{date:addDays(today,2)},"tasks");
-  if(active.has("tracker")){const c=r.coverage.filter(c=>c.answered<c.expected).sort((a,b)=>(b.expected-b.answered)-(a.expected-a.answered))[0];if(c)push("task",null,"Mieux renseigner le Tracker",c.name+" : "+c.answered+"/"+c.expected+" saisies attendues. Les absences de saisie ne sont pas des échecs.",{title:"Faire le point sur le suivi : "+c.name,date:addDays(today,1)},"tracker");}
+  if(active.has("tracker")){const c=r.coverage.filter(c=>c.answered<c.expected&&trackerStatus((data.trackerItems||[]).find(i=>i.id===c.id))==="active").sort((a,b)=>(b.expected-b.answered)-(a.expected-a.answered))[0];if(c)push("task",null,"Mieux renseigner le Tracker",c.name+" : "+c.answered+"/"+c.expected+" saisies attendues. Les absences de saisie ne sont pas des échecs.",{title:"Faire le point sur le suivi : "+c.name,date:addDays(today,1)},"tracker");}
   if(active.has("sport")&&r.missed)push("task",null,"Vérifier le planning sportif",r.missed+" séance(s) programmée(s) sans validation la semaine passée. Vérifie le planning et les séances enregistrées.",{title:"Faire le point sur mon planning sportif",date:addDays(today,2)},"sport");
  }
  const history=new Set((data.moduleData||[]).filter(x=>x.type==="advice").map(x=>x.id));
@@ -59,6 +60,7 @@ export function weeklyMessage(data,active,scheduled,today){
  if(cutoff<r.start)return "Ton bilan hebdomadaire est prêt à consulter dans Construction Arc.";
  const s=reviewData(data,r,today),parts=[];
  if(active.has("tracker")&&s.expected)parts.push("Tracker : "+s.answered+"/"+s.expected+" saisies");
+ if(active.has("tracker")&&s.acquired)parts.push(s.acquired+" habitude(s) acquise(s)");
  if(active.has("sport"))parts.push("Sport : "+s.sport+" séance(s) enregistrée(s)");
  if(active.has("tasks"))parts.push("Tâches : "+s.tasks+" terminée(s)");
  if(active.has("objectives"))parts.push("Objectifs : "+s.objectives+" terminé(s)");

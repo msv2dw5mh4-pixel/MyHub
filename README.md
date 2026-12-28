@@ -1,3 +1,14 @@
+# MyHub V36.1 — Tracker 2027
+
+- Tracker > Configuration : mettre une ligne en pause, l’archiver comme acquise ou la réactiver. Les réponses déjà enregistrées ne sont pas supprimées. Les changements de statut sont datés ; les jours hors période active ne créent pas de nouvelles attentes.
+- Tracker > Semaine : grille de suivi du lundi au dimanche, navigation entre semaines et accès au jour choisi.
+- Option « Inclure dans le score » indépendante du statut. Les paramètres de score et de planning continuent à s’appliquer aux anciennes réponses si on les modifie.
+- Suggestions d’acquisition après 30 jours de suivi, au moins 20 réponses Oui/Non, 90 % de réussite et 90 % de couverture. Archivage uniquement sur décision manuelle.
+- Bilans Construction Arc et statistiques tiennent compte de l’historique et des acquisitions. Les lignes en pause/archivées ne déclenchent plus de remplissage automatique.
+- Aucune migration obligatoire ni modification du Worker Cloudflare V36.0. Exporter une sauvegarde avant déploiement. Garder la même URL GitHub Pages et vérifier la version dans Réglages.
+
+---
+
 # MyHub V35.2 — Fluidité
 
 Mettre à jour à la même adresse GitHub Pages après export d'une sauvegarde JSON. Aucun changement de schéma IndexedDB, de Worker Cloudflare, de logo ni de grille des widgets. Le réglage des raccourcis est stocké dans settings (dashboard.shortcuts.v1), inclus dans les sauvegardes. Les raccourcis existants sont conservés par défaut.

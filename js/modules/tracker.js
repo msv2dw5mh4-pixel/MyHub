@@ -1,4 +1,5 @@
-import { getAll, getOne, putOne, deleteOne, replaceStore } from "../core/db.js";
+import {trackerStatus,trackerStatusOn,trackerHistoricalScheduled,trackerRecorded,transitionTrackerItem,acquisitionDate,trackerTransitions,acquiredDuring,acquisitionCandidates} from "../core/tracker_lifecycle.js";
+import { getAll, getOne, putOne, deleteOne, replaceStore, getDb } from "../core/db.js";
 import { escapeHtml, uid, openModal, closeModal, todayISO } from "../core/ui.js";
 import {
   syncTrackerAutomations,
@@ -86,6 +87,7 @@ async function renderCurrentView() {
   if (!lastContainer) return;
   const shell = lastContainer.querySelector("#tracker-shell") || lastContainer;
 
+  if (currentView === "week") return renderWeek(shell);
   if (currentView === "history") return renderHistory(shell);
   if (currentView === "stats") return renderStats(shell);
   if (currentView === "settings") return renderSettings(shell);
@@ -96,6 +98,7 @@ function tabs(active) {
   return `
     <div class="tracker-tabs">
       <button class="tracker-tab ${active==="today"?"active":""}" data-tracker-view="today">Aujourd'hui</button>
+      <button class="tracker-tab ${active==="week"?"active":""}" data-tracker-view="week">Semaine</button>
       <button class="tracker-tab ${active==="history"?"active":""}" data-tracker-view="history">Historique</button>
       <button class="tracker-tab ${active==="stats"?"active":""}" data-tracker-view="stats">Stats</button>
       <button class="tracker-tab ${active==="settings"?"active":""}" data-tracker-view="settings">Configuration</button>
@@ -121,7 +124,8 @@ async function getTrackerData() {
 
   return {
     categories: categories.filter(x => x.active !== false).sort((a,b)=>(a.order||0)-(b.order||0)),
-    items: items.filter(x => x.active !== false).sort((a,b)=>(a.order||0)-(b.order||0)),
+    items: items.filter(x => trackerStatus(x)==="active").sort((a,b)=>(a.order||0)-(b.order||0)),
+    allItems: items.sort((a,b)=>(a.order||0)-(b.order||0)),
     entries,
     dailyGoal: Number(goal?.value ?? 75)
   };
@@ -145,17 +149,17 @@ function itemResult(item, entry) {
   return trackerThresholdResult(item, entry.value);
 }
 
-function scoreEligible(item, date, essentialOnly = false) {
-  if (!trackerItemScheduled(item, date)) return false;
+function scoreEligible(item, date, essentialOnly = false, historical=false, entry=null) {
+  if (!(historical?trackerHistoricalScheduled(item,date,entry):trackerItemScheduled(item,date))) return false;
   if (essentialOnly && item.essential !== true) return false;
 
   if (item.type === "habit") return item.scoreIncluded !== false;
   return item.thresholdEnabled === true && item.scoreIncluded !== false;
 }
 
-function getScore(items, entriesMap, date, categoryId = null, essentialOnly = false) {
+function getScore(items, entriesMap, date, categoryId = null, essentialOnly = false, historical=false) {
   const eligible = items.filter(item =>
-    scoreEligible(item, date, essentialOnly) &&
+    scoreEligible(item, date, essentialOnly,historical,entriesMap.get(item.id)) &&
     (!categoryId || item.categoryId === categoryId)
   );
 
@@ -282,6 +286,8 @@ function thresholdLabel(item) {
 }
 
 async function saveEntry(date, itemId, value) {
+  const item=await getOne("trackerItems",itemId);
+  if(!item||trackerStatus(item)!=="active"||!trackerItemScheduled(item,date))throw Error("Cette ligne n’est plus prévue.");
   await putOne("trackerEntries", {
     id: `${date}__${itemId}`,
     date, itemId, value,
@@ -292,7 +298,7 @@ async function saveEntry(date, itemId, value) {
 async function renderToday(shell) {
   let data = await getTrackerData();
 
-  if (!data.categories.length || !data.items.length) {
+  if (!data.categories.length || !data.allItems.length) {
     shell.innerHTML = `
       ${tabs("today")}
       <div class="tracker-empty">
@@ -318,8 +324,11 @@ async function renderToday(shell) {
   data = await getTrackerData();
 
   const entriesMap = getDateEntries(data.entries, selectedDate);
-  const totalScore = getScore(data.items, entriesMap, selectedDate);
-  const essentialScore = getScore(data.items, entriesMap, selectedDate, null, true);
+  const historical=selectedDate<todayISO();
+  const displayItems=historical?data.allItems:data.items;
+  const scheduled=item=>historical?trackerHistoricalScheduled(item,selectedDate,entriesMap.get(item.id)):trackerItemScheduled(item,selectedDate);
+  const totalScore = getScore(displayItems, entriesMap, selectedDate,null,false,historical);
+  const essentialScore = getScore(displayItems, entriesMap, selectedDate, null, true,historical);
 
   shell.innerHTML = `
     ${tabs("today")}
@@ -347,9 +356,10 @@ async function renderToday(shell) {
     })()}
 
     <div>
+      ${!displayItems.some(scheduled)?`<div class="tracker-empty"><h3>Aucune ligne prévue</h3><p>Les lignes en pause ou acquises restent dans les statistiques et la configuration.</p></div>`:""}
       ${data.categories.map(category => {
-        const categoryItems = data.items.filter(i => {
-          if (i.categoryId !== category.id || !trackerItemScheduled(i, selectedDate)) return false;
+        const categoryItems = displayItems.filter(i => {
+          if (i.categoryId !== category.id || !scheduled(i)) return false;
           if (todayFilter === "essential" && i.essential !== true) return false;
           if (todayFilter === "todo") {
             const entry = entriesMap.get(i.id);
@@ -361,7 +371,7 @@ async function renderToday(shell) {
         });
         if (!categoryItems.length) return "";
 
-        const cs = getScore(data.items, entriesMap, selectedDate, category.id);
+        const cs = getScore(displayItems, entriesMap, selectedDate, category.id,false,historical);
 
         return `
           <section class="tracker-category">
@@ -374,6 +384,7 @@ async function renderToday(shell) {
               const entry = entriesMap.get(item.id);
               const value = entry?.value;
               const automated = Boolean(item.automationMetric);
+              const frozen=trackerStatus(item)!=="active"||trackerStatusOn(item,selectedDate)!=="active";
 
               return `
                 <article class="tracker-item ${item.type==="habit"&&!automated?"mh-habit-row":""} ${item.essential ? "essential" : ""}">
@@ -386,7 +397,7 @@ async function renderToday(shell) {
                     ${item.weeklyTarget ? ` · cible ${item.weeklyTarget}×/sem.` : ""}
                     ${item.thresholdEnabled ? ` · ${thresholdLabel(item)}` : ""}
                   </div>
-                  ${item.type==="habit" ? habitButtons(item,value,automated) : otherInput(item,entry)}
+                  ${frozen?`<div class="tracker-auto-value">${escapeHtml(displayValue(item,entry))} · Historique conservé</div>`:(item.type==="habit" ? habitButtons(item,value,automated) : otherInput(item,entry))}
                   ${automated && entry?.autoValue !== undefined ? `<small class="tracker-auto-source">${escapeHtml(trackerAutomationLabel(item.automationMetric))} : ${entry.autoValue}${item.unit ? ` ${escapeHtml(item.unit)}` : ""}</small>` : ""}
                 </article>`;
             }).join("")}
@@ -394,7 +405,7 @@ async function renderToday(shell) {
       }).join("")}
 
       ${
-        data.items.some(item => !trackerItemScheduled(item, selectedDate))
+        displayItems.some(item => !scheduled(item))
           ? `<div class="tracker-offday-note">Les habitudes non prévues aujourd'hui sont automatiquement exclues du score.</div>`
           : ""
       }
@@ -427,6 +438,7 @@ async function renderToday(shell) {
       const item = data.items.find(i=>i.id===itemId);
 
       if (input.value === "") {
+        const latest=await getOne("trackerItems",itemId);if(!latest||trackerStatus(latest)!=="active"||!trackerItemScheduled(latest,selectedDate))return;
         await deleteOne("trackerEntries", `${selectedDate}__${itemId}`);
       } else {
         const value = ["number","rating"].includes(item?.type) ? Number(input.value) : input.value;
@@ -439,8 +451,71 @@ async function renderToday(shell) {
   });
 }
 
+function displayValue(item,entry){
+ if(!trackerRecorded(item,entry))return "—";
+ if(item.type==="habit")return ({yes:"Oui",no:"Non",na:"N/A"})[entry.value]||"—";
+ return String(entry.value)+(item.unit?" "+item.unit:"");
+}
+let weekAnchor=todayISO();
+async function renderWeek(shell){
+ const data=await getTrackerData(),dates=weekDates(weekAnchor);
+ const map=new Map(data.entries.map(x=>[x.date+"__"+x.itemId,x]));
+ const rows=data.allItems.filter(i=>dates.some(d=>trackerHistoricalScheduled(i,d,map.get(d+"__"+i.id))));
+ shell.innerHTML=`
+ ${tabs("week")}
+ <div class="tracker-datebar"><button class="tracker-date-btn" id="tracker-week-prev">‹</button><div class="tracker-date-main"><strong>${formatShortDate(dates[0])} – ${formatShortDate(dates[6])}</strong><button id="tracker-week-now">Cette semaine</button></div><button class="tracker-date-btn" id="tracker-week-next">›</button></div>
+ <div class="tracker-settings-card"><strong>Tableau de la semaine</strong><p>Touche une case pour ouvrir la journée. Les habitudes archivées restent visibles pour les dates où elles étaient suivies.</p></div>
+ <div class="tracker-week-scroll"><table class="tracker-week-table"><thead><tr><th>Ligne</th>${dates.map((d,i)=>`<th scope="col">${DAYS[i].short}<br>${Number(d.slice(-2))}</th>`).join("")}</tr></thead><tbody>
+ ${data.categories.map(c=>{
+ const group=rows.filter(x=>x.categoryId===c.id);
+ return group.length?`<tr class="tracker-week-category"><th colspan="8">${escapeHtml(c.name)}</th></tr>`+group.map(item=>`<tr><th scope="row">${escapeHtml(item.name)}</th>${dates.map(d=>{
+ const entry=map.get(d+"__"+item.id),on=trackerHistoricalScheduled(item,d,entry),future=d>todayISO();
+ const val=on?displayValue(item,entry):"–",tone=!on?"off":entry?.value==="yes"?"yes":entry?.value==="no"?"no":entry?.value==="na"?"off":trackerRecorded(item,entry)?"value":"empty";
+ return `<td><button class="tracker-week-cell ${tone}" data-week-date="${d}" ${future||!on?"disabled":""} aria-label="${escapeHtml(item.name+" · "+d+" · "+val)}">${escapeHtml(val)}</button></td>`;
+ }).join("")}</tr>`).join(""):"";
+ }).join("")}
+ </tbody></table></div><p class="muted tracker-week-legend">Oui · Non · N/A / non prévu · — non renseigné</p>`;
+ bindTabs(shell);
+ shell.querySelector("#tracker-week-prev").onclick=()=>{weekAnchor=shiftDate(weekAnchor,-7);renderWeek(shell);};
+ shell.querySelector("#tracker-week-next").onclick=()=>{weekAnchor=shiftDate(weekAnchor,7);renderWeek(shell);};
+ shell.querySelector("#tracker-week-now").onclick=()=>{weekAnchor=todayISO();renderWeek(shell);};
+ shell.querySelectorAll("[data-week-date]").forEach(b=>b.onclick=()=>{selectedDate=b.dataset.weekDate;todayFilter="all";currentView="today";renderCurrentView();});
+}
+function statusRow(item,entries){
+ const d=acquisitionDate(item)||trackerTransitions(item).at(-1)?.date;
+ const n=entries.filter(e=>e.itemId===item.id).length;
+ return `<div class="tracker-lifecycle-row"><div><strong>${escapeHtml(item.name)}</strong><small>${d?escapeHtml(formatShortDate(d))+" · ":""}${n} saisie(s) conservée(s)</small></div><button class="icon-btn" data-edit-item="${escapeHtml(item.id)}" aria-label="Modifier">✎</button><button class="ghost-btn" data-status-item="${escapeHtml(item.id)}">Statut</button></div>`;
+}
+async function setTrackerStatus(id,status,date){
+ const db=await getDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("trackerItems","readwrite"),store=tx.objectStore("trackerItems"),req=store.get(id);
+  let result;
+  req.onsuccess=()=>{try{if(!req.result)throw Error("Ligne introuvable.");result=transitionTrackerItem(req.result,status,date);store.put(result);}catch(err){tx.abort();reject(err);}};
+  tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error("Modification annulée."));tx.onerror=()=>reject(tx.error);
+ });
+}
+async function showStatusModal(id){
+ const item=await getOne("trackerItems",id);if(!item)return;
+ const entries=(await getAll("trackerEntries")).filter(e=>e.itemId===id).sort((a,b)=>b.date.localeCompare(a.date));
+ const status=trackerStatus(item),labels={active:"En cours",paused:"En pause",archived:"Acquise / archivée"};
+ openModal(`<div class="modal-head"><h2>${escapeHtml(item.name)}</h2><button class="icon-btn" id="tracker-status-close">×</button></div><p>Statut actuel : <strong>${labels[status]}</strong></p><p class="muted">Aucune réponse passée n’est supprimée. Le changement s’applique dès aujourd’hui ; une réponse déjà saisie aujourd’hui est conservée dans l’historique.</p>
+ <div class="tracker-status-options">${[["active","Réactiver"],["paused","Mettre en pause"],["archived",item.type==="habit"?"Marquer acquise / archiver":"Archiver"]].filter(([k])=>k!==status).map(([k,n])=>`<button class="${k==="archived"?"primary-btn":"ghost-btn"}" data-set-status="${k}">${n}</button>`).join("")}</div>
+ ${trackerTransitions(item).length?`<details><summary>Historique des statuts</summary>${trackerTransitions(item).slice().reverse().map(x=>`<p>${escapeHtml(formatShortDate(x.date))} · ${labels[x.status]}</p>`).join("")}</details>`:""}<details><summary>Dernières réponses (${entries.length} au total)</summary>${entries.slice(0,20).map(x=>`<p>${escapeHtml(formatShortDate(x.date))} · ${escapeHtml(displayValue(item,x))}</p>`).join("")||"<p>Aucune réponse.</p>"}</details><p id="tracker-status-error" role="status"></p>`);
+ const root=document.getElementById("modal-root");root.querySelector("#tracker-status-close").onclick=closeModal;
+ let busy=false;
+ root.querySelectorAll("[data-set-status]").forEach(b=>b.onclick=async()=>{
+  if(busy)return;
+  if(!confirm("Confirmer : "+b.textContent+" ? L’historique sera conservé."))return;
+  busy=true;root.querySelectorAll("[data-set-status]").forEach(x=>x.disabled=true);
+  try{await setTrackerStatus(id,b.dataset.setStatus,todayISO());closeModal();window.dispatchEvent(new CustomEvent("myhub:data-changed"));await renderCurrentView();}
+  catch(err){root.querySelector("#tracker-status-error").textContent=err.message;busy=false;root.querySelectorAll("[data-set-status]").forEach(x=>x.disabled=false);}
+ });
+}
+
 async function renderHistory(shell) {
   const data = await getTrackerData();
+  const cleanup = trackerCleanupCandidates(data.items,data.entries);
   const dates = [...new Set(data.entries.map(e=>e.date))].sort((a,b)=>b.localeCompare(a));
 
   shell.innerHTML = `
@@ -459,8 +534,8 @@ async function renderHistory(shell) {
       <div class="section-head"><div><h2>Historique</h2><p class="muted" style="margin:4px 0 0">${dates.length} journée${dates.length>1?"s":""} enregistrée${dates.length>1?"s":""}</p></div></div>
       <div class="tracker-history-list">
         ${dates.length ? dates.map(date=>{
-          const score = getScore(data.items,getDateEntries(data.entries,date),date);
-          const essential = getScore(data.items,getDateEntries(data.entries,date),date,null,true);
+          const score = getScore(data.allItems,getDateEntries(data.entries,date),date,null,false,true);
+          const essential = getScore(data.allItems,getDateEntries(data.entries,date),date,null,true,true);
 
           return `<article class="tracker-history-row" data-date="${date}">
             <div>
@@ -499,7 +574,7 @@ function aggregate(items, entries, categoryId=null) {
 
   entries.forEach(entry=>{
     const item = itemMap.get(entry.itemId);
-    if (!item || !trackerItemScheduled(item, entry.date)) return;
+    if (!item || !trackerHistoricalScheduled(item, entry.date,entry)) return;
 
     if (item.type === "habit" && entry.value === "na") return;
     const result = itemResult(item, entry);
@@ -535,7 +610,7 @@ function weeklyFrequencyRows(items, entries) {
           .map(entry => entry.date)
       );
 
-      const target = Number(item.weeklyTarget || 0);
+      const target = trackerTransitions(item).some(t=>t.date>=start&&t.date<=end) ? Math.min(Number(item.weeklyTarget || 0),dates.filter(d=>trackerItemScheduled(item,d)).length) : Number(item.weeklyTarget || 0);
       return {
         item,
         count: successfulDates.size,
@@ -561,7 +636,7 @@ function heatmapHtml(data) {
 
   for (let day=1; day<=bounds.days; day++) {
     const date = `${heatmapMonth}-${String(day).padStart(2,"0")}`;
-    const score = getScore(data.items,getDateEntries(data.entries,date),date).score;
+    const score = getScore(data.allItems,getDateEntries(data.entries,date),date,null,false,true).score;
     const level = score === null ? "none" : score >= 90 ? "l4" : score >= 75 ? "l3" : score >= 50 ? "l2" : "l1";
     cells.push(`<button class="tracker-heat-cell ${level}" data-heat-date="${date}" title="${score===null?"Aucune donnée":`${score} %`}"><span>${day}</span><small>${score===null?"":score}</small></button>`);
   }
@@ -591,15 +666,16 @@ async function renderStats(shell) {
   const data=await getTrackerData();
   const limit=cutoff(statsPeriod);
   const entries=limit?data.entries.filter(e=>e.date>=limit):data.entries;
-  const total=aggregate(data.items,entries);
+  const total=aggregate(data.allItems,entries);
   const frequency = weeklyFrequencyRows(data.items,data.entries);
+  const acquired=acquiredDuring(data.allItems,limit||"0000-01-01",todayISO());
   let previous = null;
   if (statsPeriod !== "all") {
     const n = Number(statsPeriod);
     const currentStart = shiftDate(todayISO(), -(n-1));
     const previousEnd = shiftDate(currentStart, -1);
     const previousStart = shiftDate(previousEnd, -(n-1));
-    previous = aggregate(data.items, data.entries.filter(e=>e.date>=previousStart&&e.date<=previousEnd));
+    previous = aggregate(data.allItems, data.entries.filter(e=>e.date>=previousStart&&e.date<=previousEnd));
   }
   const scoreDelta = previous?.score !== null && previous?.score !== undefined && total.score !== null
     ? total.score - previous.score
@@ -621,6 +697,7 @@ async function renderStats(shell) {
         <small>${total.yes} réussites · ${total.no} objectifs non atteints${scoreDelta===null?"":` · ${scoreDelta>=0?"+":""}${scoreDelta} pts vs période précédente`}</small>
       </div>
 
+      <div class="tracker-settings-card"><strong>${acquired} habitude(s) acquise(s) durant la période</strong><p>Les réponses antérieures restent dans les statistiques même après archivage ou mise en pause.</p></div>
       ${heatmapHtml(data)}
 
       <section class="tracker-stats-block">
@@ -638,7 +715,7 @@ async function renderStats(shell) {
 
       <div class="tracker-stats-list">
         ${data.categories.map(cat=>{
-          const stat=aggregate(data.items,entries,cat.id);
+          const stat=aggregate(data.allItems,entries,cat.id);
           return `<article class="tracker-stat-row">
             <strong>${escapeHtml(cat.name)}</strong><span>${stat.score===null?"—":`${stat.score} %`}</span>
             <div class="tracker-stat-bar"><i style="width:${stat.score ?? 0}%"></i></div>
@@ -684,6 +761,8 @@ function trackerCleanupCandidates(items, entries) {
 async function renderSettings(shell) {
   const data=await getTrackerData();
   const cleanup = trackerCleanupCandidates(data.items, data.entries);
+  const archived=data.allItems.filter(x=>trackerStatus(x)==="archived"), paused=data.allItems.filter(x=>trackerStatus(x)==="paused");
+  const candidates=acquisitionCandidates(data.items,data.entries,todayISO());
 
   shell.innerHTML=`
     ${tabs("settings")}
@@ -702,6 +781,17 @@ async function renderSettings(shell) {
       <p>Une ligne peut maintenant avoir des jours actifs, une cible hebdomadaire, un seuil automatique, le statut ⭐ Essentiel et une source automatique MyHub.</p>
     </div>
 
+    ${candidates.length?`<div class="tracker-settings-card"><strong>Habitudes peut-être acquises</strong><p>Sur les 30 derniers jours : au moins 20 réponses et 90 % de réussite, avec une bonne régularité. À toi de décider.</p>${candidates.map(x=>statusRow(x.item,data.entries)).join("")}</div>`:""}
+    <div class="tracker-settings-card">
+      <strong>Acquises / archivées · ${archived.length}</strong>
+      <p>Les réponses passées restent dans tes statistiques. Ces lignes ne sont plus attendues chaque jour.</p>
+      ${archived.map(item=>statusRow(item,data.entries)).join("")||"<p>Aucune habitude acquise pour le moment.</p>"}
+    </div>
+    <div class="tracker-settings-card">
+      <strong>En pause · ${paused.length}</strong>
+      <p>Réactive une ligne quand tu veux. Les jours suspendus ne sont pas comptés comme manqués.</p>
+      ${paused.map(item=>statusRow(item,data.entries)).join("")||"<p>Aucune ligne en pause.</p>"}
+    </div>
     <div class="tracker-settings-card">
       <strong>Importer ton Tracker 2025</strong>
       <p>L'import reste local sur ton appareil. Les anciennes lignes restent compatibles.</p>
@@ -735,6 +825,7 @@ async function renderSettings(shell) {
                     ${item.thresholdEnabled ? ` · seuil ${thresholdLabel(item)}` : ""}
                   </div>
                 </div>
+                <button class="ghost-btn tracker-status-btn" data-status-item="${escapeHtml(item.id)}">Statut</button>
                 <button class="icon-btn" data-edit-item="${item.id}" aria-label="Modifier">✎</button>
                 <button class="icon-btn" data-delete-item="${item.id}" aria-label="Supprimer">×</button>
               </div>`).join("")}
@@ -765,6 +856,7 @@ async function renderSettings(shell) {
   shell.querySelectorAll("[data-add-item]").forEach(btn=>btn.addEventListener("click",()=>showItemModal(null,btn.dataset.addItem)));
   shell.querySelectorAll("[data-edit-item]").forEach(btn=>btn.addEventListener("click",()=>showItemModal(btn.dataset.editItem)));
 
+  shell.querySelectorAll("[data-status-item]").forEach(btn=>btn.addEventListener("click",()=>showStatusModal(btn.dataset.statusItem)));
   shell.querySelectorAll("[data-delete-item]").forEach(btn=>btn.addEventListener("click",async()=>{
     const id=btn.dataset.deleteItem;
     const item=data.items.find(i=>i.id===id);
@@ -809,6 +901,7 @@ async function showCategoryModal(categoryId=null) {
   if (del) del.addEventListener("click",async()=>{
     const items=await getAll("trackerItems");
     const linked=items.filter(i=>i.categoryId===category.id);
+    if(linked.some(i=>trackerStatus(i)!=="active")){alert("Cette thématique contient des lignes archivées ou en pause. Déplace-les avant de supprimer la thématique.");return;}
     if (!confirm(`Supprimer "${category.name}" et ses ${linked.length} ligne(s) ?`)) return;
     const entries=await getAll("trackerEntries");
     for (const item of linked) {
@@ -846,6 +939,7 @@ async function showItemModal(itemId=null, presetCategoryId=null) {
         <option value="text" ${item?.type==="text"?"selected":""}>Texte</option>
       </select></div>
 
+      <label class="tracker-option-card"><input type="checkbox" name="scoreIncluded" ${item?.scoreIncluded!==false?"checked":""}><span><strong>Inclure dans le score</strong><small>Décoche pour un suivi informatif, sans obligation de réussite.</small></span></label>
       <label class="tracker-option-card">
         <input type="checkbox" name="essential" ${item?.essential?"checked":""}>
         <span><strong>⭐ Habitude essentielle</strong><small>Entre dans le score « Essentiel » affiché séparément du score global.</small></span>
@@ -952,7 +1046,7 @@ async function showItemModal(itemId=null, presetCategoryId=null) {
       name:String(fd.get("name") || "").trim(),
       categoryId:String(fd.get("categoryId") || ""),
       type,
-      scoreIncluded:type==="habit" || thresholdOn,
+      scoreIncluded:fd.get("scoreIncluded")==="on"&&(type==="habit" || thresholdOn),
       essential:fd.get("essential")==="on",
       activeDays:days,
       weeklyTarget:Math.max(0,Math.min(7,Number(fd.get("weeklyTarget") || 0))),
@@ -962,7 +1056,7 @@ async function showItemModal(itemId=null, presetCategoryId=null) {
       unit:String(fd.get("unit") || "").trim(),
       automationMetric:automationMetric || null,
       order:item?.order ?? (items.length+1),
-      active:true,
+      active:item?trackerStatus(item)==="active":true,
       createdAt:item?.createdAt||new Date().toISOString(),
       updatedAt:new Date().toISOString()
     };
@@ -977,7 +1071,7 @@ async function showItemModal(itemId=null, presetCategoryId=null) {
 
     await putOne("trackerItems",saved);
 
-    if (saved.automationMetric) {
+    if (saved.automationMetric && trackerStatus(saved)==="active") {
       await syncTrackerAutomations(todayISO(), [saved]);
     }
 

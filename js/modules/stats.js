@@ -1,3 +1,4 @@
+import {trackerHistoricalScheduled} from "../core/tracker_lifecycle.js";
 import { getAll } from "../core/db.js";
 import { escapeHtml, todayISO } from "../core/ui.js";
 import { getObjectivesSummary } from "./objectives.js";
@@ -267,7 +268,6 @@ function trackerStats(data, range) {
   const itemMap = new Map(
     data.trackerItems
       .filter(item =>
-        item.active !== false &&
         item.scoreIncluded !== false &&
         (item.type === "habit" || item.thresholdEnabled === true)
       )
@@ -282,7 +282,7 @@ function trackerStats(data, range) {
     .filter(entry => itemMap.has(entry.itemId) && inRange(entry.date, range))
     .forEach(entry => {
       const item = itemMap.get(entry.itemId);
-      if (!trackerItemScheduled(item, entry.date)) return;
+      if (!trackerHistoricalScheduled(item, entry.date,entry)) return;
       if (item.type === "habit" && entry.value === "na") return;
 
       let result = null;

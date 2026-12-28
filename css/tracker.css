@@ -350,3 +350,15 @@
 
 /* V18 — Consolidation Tracker */
 .tracker-focusbar{display:flex;gap:7px;overflow:auto;margin:12px 0}.tracker-focus{border:1px solid var(--mh-border-d0d5dd);background:var(--mh-bg-ffffff);color:var(--mh-fg-667085);border-radius:999px;padding:8px 11px;font-size:10px;font-weight:850;white-space:nowrap;}.tracker-focus.active{background:#111827;color:#fff;border-color:#111827}.tracker-week-focus{display:grid;grid-template-columns:1fr;gap:7px;background:var(--mh-bg-ffffff);border:1px solid var(--mh-border-e5e7eb);border-radius:15px;padding:12px;margin-bottom:12px;}.tracker-week-focus>div strong,.tracker-week-focus>div small{display:block}.tracker-week-focus>div small{color:var(--mh-fg-667085);font-size:10px;margin-top:2px;}.tracker-week-focus>span{display:flex;justify-content:space-between;gap:10px;background:var(--mh-bg-f8fafc);border-radius:10px;padding:7px 9px;font-size:10px;color:var(--mh-fg-475467);}.tracker-week-focus b{color:var(--mh-fg-111827);}
+
+/* V36.1 — tableau hebdomadaire et cycle de vie, contrastes par thème */
+.tracker-week-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface,var(--mh-bg-ffffff));}
+.tracker-week-table{border-collapse:separate;border-spacing:0;min-width:660px;width:100%;font-size:13px;color:var(--text);table-layout:fixed;}
+.tracker-week-table th,.tracker-week-table td{padding:5px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.tracker-week-table th:first-child{width:152px;text-align:left;position:sticky;left:0;z-index:1;background:var(--surface,var(--mh-bg-ffffff));overflow-wrap:anywhere;padding:10px}
+.tracker-week-table .tracker-week-category th{position:static;background:var(--surface-soft,var(--mh-bg-f8fafc));text-align:left;color:var(--text);font-weight:700}
+.tracker-week-cell{width:100%;min-height:44px;max-width:100%;border:1px solid var(--border);border-radius:8px;background:var(--surface,var(--mh-bg-ffffff));color:var(--text);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px}
+.tracker-week-cell.yes{background:#a7f3d0;color:#064e3b;border-color:#34d399}.tracker-week-cell.no{background:#fecaca;color:#7f1d1d;border-color:#f87171}.tracker-week-cell.off{background:var(--surface-soft,var(--mh-bg-f8fafc));color:var(--muted,var(--mh-fg-667085));}.tracker-week-cell.value{border-color:#60a5fa}
+.tracker-week-cell:disabled{opacity:.7}.tracker-week-legend{font-size:12px}
+.tracker-lifecycle-row{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--border)}.tracker-lifecycle-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.tracker-lifecycle-row small{display:block;color:var(--muted,var(--mh-fg-667085));margin-top:4px}
+.tracker-status-options{display:grid;gap:8px;margin:12px 0}.tracker-status-btn{font-size:12px;min-height:36px;padding:6px 9px}

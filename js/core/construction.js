@@ -1,3 +1,4 @@
+import {trackerHistoricalScheduled} from "./tracker_lifecycle.js";
 import {getAll,getOne,getDb} from "./db.js";
 import {todayISO} from "./ui.js";
 import {trackerItemScheduled,trackerThresholdResult} from "./tracker_automation.js";
@@ -71,7 +72,7 @@ export function buildMetrics(data,today=todayISO(),now=Date.now()){
   if(!days.has(d))days.set(d,{yes:0,no:0,sport:0,sportMinutes:0,tasks:0,workMinutes:0,learning:0,objectives:0});
   return days.get(d);
  };
- const items=new Map((data.trackerItems||[]).filter(i=>i.active!==false&&i.scoreIncluded!==false&&(i.type==="habit"||i.thresholdEnabled===true)).map(i=>[i.id,i]));
+ const items=new Map((data.trackerItems||[]).filter(i=>i.scoreIncluded!==false&&(i.type==="habit"||i.thresholdEnabled===true)).map(i=>[i.id,i]));
  const entries=new Map();
  for(const x of data.trackerEntries||[]){
   if(!items.has(x.itemId)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")||x.date>today)continue;
@@ -79,7 +80,7 @@ export function buildMetrics(data,today=todayISO(),now=Date.now()){
   if(!old||String(x.updatedAt||"")>=String(old.updatedAt||""))entries.set(k,x);
  }
  for(const x of entries.values()){
-  const item=items.get(x.itemId);if(!trackerItemScheduled(item,x.date)||["na","",null,undefined].includes(x.value))continue;
+  const item=items.get(x.itemId);if(!trackerHistoricalScheduled(item,x.date,x)||["na","",null,undefined].includes(x.value))continue;
   const r=item.type==="habit"?(x.value==="yes"?true:x.value==="no"?false:null):Number.isFinite(Number(x.value))?trackerThresholdResult(item,x.value):null;
   if(r===true||r===false)day(x.date)[r?"yes":"no"]++;
  }

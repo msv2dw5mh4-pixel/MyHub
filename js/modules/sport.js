@@ -1,3 +1,4 @@
+import {trackerStatus,trackerActiveScheduled} from "../core/tracker_lifecycle.js";
 import {
   getAll,
   getOne,
@@ -474,7 +475,7 @@ async function getWeekSummary() {
 }
 
 async function syncTrackerForSport(date, label) {
-  const items = (await getAll("trackerItems")).filter(i => i.active !== false);
+  const items = (await getAll("trackerItems")).filter(i => trackerStatus(i)==="active"&&trackerActiveScheduled(i,date));
 
   const sportHabit = items.find(item =>
     item.type === "habit" &&
@@ -542,7 +543,7 @@ async function removeSportTrackerSyncIfNeeded(date) {
     return;
   }
 
-  const items = (await getAll("trackerItems")).filter(i => i.active !== false);
+  const items = (await getAll("trackerItems")).filter(i => trackerStatus(i)==="active"&&trackerActiveScheduled(i,date));
   const sportHabit = items.find(item =>
     item.type === "habit" &&
     normalize(item.name).includes("sport")

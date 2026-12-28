@@ -1,3 +1,4 @@
+import {trackerStatus,trackerActiveScheduled} from "./tracker_lifecycle.js";
 import { getAll, getOne, putOne } from "./db.js";
 
 function localDate(date) {
@@ -69,7 +70,7 @@ export async function getTrackerAutomationValue(item, date) {
 export async function syncTrackerAutomations(date, items = null) {
   const trackerItems = items || (await getAll("trackerItems")).filter(item => item.active !== false);
 
-  for (const item of trackerItems.filter(item => item.automationMetric)) {
+  for (const item of trackerItems.filter(item => item.automationMetric && trackerStatus(item)==="active" && trackerActiveScheduled(item,date))) {
     const rawValue = await getTrackerAutomationValue(item, date);
     if (rawValue === null) continue;
 
@@ -94,13 +95,7 @@ export async function syncTrackerAutomations(date, items = null) {
   }
 }
 
-export function trackerItemScheduled(item, date) {
-  const days = Array.isArray(item.activeDays) && item.activeDays.length
-    ? item.activeDays.map(Number)
-    : [0,1,2,3,4,5,6];
-
-  return days.includes(localDate(date).getDay());
-}
+export function trackerItemScheduled(item, date) { return trackerActiveScheduled(item,date); }
 
 export function trackerThresholdResult(item, value) {
   if (!item?.thresholdEnabled) return null;
