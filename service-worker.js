@@ -1,4 +1,4 @@
-const CACHE = "myhub-v36-1-tracker";
+const CACHE = "myhub-v36-2-fiabilite";
 
 const ASSETS = [
   "./",
@@ -53,6 +53,8 @@ const ASSETS = [
   "./js/core/tracker_lifecycle.js",
   "./js/core/living_tasks.js",
   "./js/core/backup.js",
+  "./js/core/backup_policy.js",
+  "./js/core/data_audit.js",
   "./js/core/people_tasks.js",
   "./js/core/meal_seed.js",
   "./js/modules/dashboard.js",
@@ -90,8 +92,7 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
-  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {
@@ -102,9 +103,8 @@ self.addEventListener("activate", event => {
           .filter(key => key.startsWith("myhub-") && key !== CACHE)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(()=>self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
@@ -122,16 +122,16 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(event.request, copy));
+    fetch(event.request).then(async response => {
+        if(!response.ok)throw Error("Ressource indisponible");
+        const type=response.headers.get("content-type")||"";
+        if(event.request.destination==="script"&&/text\/html/i.test(type))throw Error("Script invalide");
+        if(event.request.destination==="style"&&/text\/html/i.test(type))throw Error("Style invalide");
+        try{const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}catch{}
         return response;
       })
       .catch(() =>
-        caches.match(event.request, { ignoreSearch: true }).then(cached =>
-          cached || caches.match("./index.html")
-        )
+        caches.open(CACHE).then(cache=>cache.match(event.request,{ignoreSearch:true}).then(cached=>cached||(event.request.mode==="navigate"?cache.match("./index.html"):Response.error())))
       )
   );
 });
@@ -167,9 +167,10 @@ self.addEventListener("notificationclick", event => {
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
       const review=event.notification.data?.route==="construction";
-      const target=new URL(review?"./?review=weekly":"./",self.registration.scope).href;
+      const backup=event.notification.data?.route==="settings";
+      const target=new URL(review?"./?review=weekly":backup?"./?backup=1":"./",self.registration.scope).href;
       for (const client of list) {
-        if ("focus" in client) return review&&"navigate" in client ? client.navigate(target).then(c=>c?.focus()||clients.openWindow(target)) : client.focus();
+        if ("focus" in client) return (review||backup)&&"navigate" in client ? client.navigate(target).then(c=>c?.focus()||clients.openWindow(target)) : client.focus();
       }
       if (clients.openWindow) return clients.openWindow(target);
       return null;

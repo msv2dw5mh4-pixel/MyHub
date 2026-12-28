@@ -1,3 +1,4 @@
+import {backupDays} from "./backup_policy.js";
 import {REVIEW_MODULES,REVIEW_STORES,weeklyMessage} from "./progression.js";
 import {getAll,getOne,putOne} from "./db.js";
 import {getDefaultActiveModuleIds} from "./modules.js";
@@ -13,7 +14,7 @@ export const CATEGORIES=[
   ["objectives","🎯","Objectifs","Rappel avant l’échéance et le jour même.","08:00"],
   ["maintenance","🔧","Entretien","Entretien dû ou compteur atteint.","09:00"],
   ["people","🎂","Personnes","Anniversaires, selon le préavis de chaque fiche.","08:00"],
-  ["backup","💾","Sauvegardes","Rappel quotidien si la sauvegarde est trop ancienne.","09:00"],
+  ["backup","💾","Sauvegardes","Rappel quotidien à partir du délai de sauvegarde (3 jours par défaut).","09:00"],
   ["tracker","✅","Tracker","Un ou deux rappels quotidiens.","12:30"],
   ["construction","∞","Bilan hebdomadaire","Ton rendez-vous Construction Arc chaque semaine.","08:00"]
 ];
@@ -44,10 +45,10 @@ export async function buildRules(raw,data,today=parisDate()){
   const active=new Set(data.activeIds||getDefaultActiveModuleIds());
   const isOn=k=>cfg[k].enabled&&(k==="backup"||active.has(k));
   function add(kind,key,body,start,end=start,time=cfg[kind].time){
-    if(!dateOK(start)||start>horizon||(end!==null&&end<today))return;
+    if(!dateOK(start)||(kind!=="backup"&&start>horizon)||(end!==null&&end<today))return;
     if(new TextEncoder().encode(body).length>2800)throw new Error("Un intitulé est trop long pour une notification. Réduis-le avant de synchroniser.");
     const title="MyHub · "+CATEGORIES.find(c=>c[0]===kind)[2];
-    pending.push({key:kind+":"+key,kind,title,body,start,end,expires:["tracker","construction"].includes(kind)?null:horizon,minute:minute(time),days:127});
+    pending.push({key:kind+":"+key,kind,title,body,start,end,expires:["tracker","construction","backup"].includes(kind)?null:horizon,minute:minute(time),days:127});
   }
   if(isOn("tasks"))for(const t of data.tasks||[]){
     const sourceModule={"objective-recurring":"objectives","objective-milestone":"objectives","maintenance":"maintenance","document":"documents","sport-plan":"sport","living-care":"living","people-reminder":"people"}[t.source];
@@ -102,9 +103,9 @@ export async function buildRules(raw,data,today=parisDate()){
   if(isOn("backup")){
     const last=data.lastBackup?.date;
     const valid=last&&Number.isFinite(Date.parse(last));
-    const days=int(data.backupDays,1,365,14);
+    const days=backupDays(data.backupDays);
     const start=valid?addDays(parisDate(new Date(last)),days):today;
-    add("backup",valid?String(last):"never","Pense à exporter une sauvegarde de MyHub.",start,null);
+    add("backup",valid?String(last):"never",valid?"Ta dernière sauvegarde date d’au moins "+days+" jour(s). Pense à sauvegarder MyHub.":"Aucune sauvegarde enregistrée. Pense à sauvegarder MyHub.",start,null);
   }
   if(isOn("tracker")){
     const c=cfg.tracker;
@@ -126,7 +127,7 @@ export async function buildRules(raw,data,today=parisDate()){
 }
 function local(key){try{return localStorage.getItem(key)||"";}catch{return "";}}
 function setLocal(key,value){try{localStorage.setItem(key,value);}catch{}}
-let status=null, signature="", running=Promise.resolve(),timer,started=false,weeklySupported=null,healthAt=0;
+let status=null, signature="", running=Promise.resolve(),timer,started=false,weeklySupported=null,backupPersistent=null,healthAt=0;
 export function getCenterStatus(){
   if(status)return status;
   try{return JSON.parse(local(STATUS))||{state:"idle",message:"Aucune synchronisation du centre pour le moment."};}
@@ -162,14 +163,15 @@ async function perform(force){
     if(navigator.onLine===false)throw new Error("Hors ligne.");
     if(window.location.origin!=="https://msv2dw5mh4-pixel.github.io")throw new Error("Ouvre MyHub depuis son adresse GitHub Pages habituelle.");
     const cfg=normalizeCenter(row?.value),data=await gather(cfg);let rules=await buildRules(cfg,data),legacy=false;
-    if(rules.some(r=>r.kind==="construction")){
+    if(rules.some(r=>r.kind==="construction"||r.kind==="backup")){
       if(force||weeklySupported===null||Date.now()-healthAt>300000){
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
       const health=await fetch(WORKER+"/health",{cache:"no-store",credentials:"omit",signal:controller.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(timer));
       if(!health)throw Error("Cloudflare est inaccessible.");
-      weeklySupported=health.weeklyReview===true;healthAt=Date.now();
+      weeklySupported=health.weeklyReview===true;backupPersistent=health.backupPersistent===true;healthAt=Date.now();
       }
-      if(!weeklySupported){rules=rules.filter(r=>r.kind!=="construction");legacy=true;}
+      if(!weeklySupported&&rules.some(r=>r.kind==="construction")){rules=rules.filter(r=>r.kind!=="construction");legacy=true;}
+      if(!backupPersistent){const horizon=addDays(parisDate(),30);rules=rules.filter(r=>r.kind!=="backup"||r.start<=horizon).map(r=>r.kind==="backup"?{...r,expires:horizon}:r);}
     }
     const body=JSON.stringify({endpoint,rules});
     if(new TextEncoder().encode(body).length>1000000)throw new Error("La programmation dépasse la taille maximale.");
@@ -182,7 +184,7 @@ async function perform(force){
       const result=await response.json().catch(()=>({}));
       if(!response.ok||result.ok!==true||result.count!==rules.length)throw new Error("Cloudflare n’a pas confirmé le planning ("+response.status+").");
       signature=next;setLocal(USED,"1");
-      return report("ok",rules.length+" règle(s) synchronisée(s) avec Cloudflare."+(legacy?" Worker V36 requis pour le bilan hebdomadaire.":""),rules.length);
+      return report("ok",rules.length+" règle(s) synchronisée(s) avec Cloudflare."+(legacy?" Worker V36 requis pour le bilan hebdomadaire.":"")+(cfg.backup.enabled&&backupPersistent===false?" Worker V36.2 requis pour le rappel sauvegarde sans expiration.":""),rules.length);
     }finally{clearTimeout(timeout);}
   }catch(e){signature="";return report("error",(e.message||"Synchronisation impossible.")+" Les réglages locaux sont conservés ; l’ancien planning peut encore être actif.");}
 }

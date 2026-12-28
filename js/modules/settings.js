@@ -1,3 +1,6 @@
+import {ensureBackupPolicy} from "../core/backup_policy.js";
+import {exportDatabase,validateBackup} from "../core/db.js";
+import {auditData} from "../core/data_audit.js";
 import { escapeHtml, openModal, closeModal } from "../core/ui.js";
 import { APP_VERSION, RELEASE_INFO } from "../core/version.js";
 import { checkForAppUpdate, installAvailableUpdate } from "../core/updater.js";
@@ -113,8 +116,10 @@ async function showImportPreview(parsed, input) {
 
     try {
       await createSafetyBackupDownload();
+      if(!confirm("As-tu enregistré le fichier de sécurité dans Fichiers ou sur ton Mac ?"))throw Error("Restauration annulée avant toute modification.");
       replaceBtn.textContent = "Restauration…";
       await restoreBackup(parsed.payload, mode);
+      try{await ensureBackupPolicy();}catch(e){console.warn("Rappel de sauvegarde à vérifier",e);}
 
       closeModal();
       input.value = "";
@@ -129,7 +134,7 @@ async function showImportPreview(parsed, input) {
       window.dispatchEvent(new CustomEvent("myhub:navigate", { detail: "dashboard" }));
     } catch (error) {
       console.error(error);
-      alert(error?.message || "La restauration a échoué. Les modifications IndexedDB ont été annulées.");
+      alert(error?.message || "La restauration a échoué. Vérifie le message affiché avant de réessayer.");
       replaceBtn.disabled = false;
       mergeBtn.disabled = false;
       replaceBtn.textContent = "Restaurer complètement";
@@ -237,7 +242,7 @@ export async function renderSettings(container) {
           </div>
 
           <div class="backup-last">
-            <span>Dernière sauvegarde réussie</span>
+            <span>Dernière sauvegarde confirmée</span>
             <strong>${escapeHtml(lastText)}</strong>
             ${status.last ? `<small>${status.last.totalItems?.toLocaleString("fr-FR") || 0} éléments · ${formatBackupSize(status.last.sizeBytes || 0)}</small>` : ""}
           </div>
@@ -251,24 +256,34 @@ export async function renderSettings(container) {
           <p class="muted">MyHub vérifie le fichier avant toute modification et crée automatiquement une sauvegarde de sécurité.</p>
           <input type="file" id="import-file" accept="application/json,.json" hidden>
           <button class="ghost-btn" id="import-btn">Choisir une sauvegarde</button>
+          <input type="file" id="verify-backup-file" accept="application/json,.json" hidden>
+          <button class="ghost-btn" id="verify-backup-btn">Vérifier un fichier sans restaurer</button>
+          <div id="verify-backup-result" role="status"></div>
+        </article>
+        <article class="setting-card">
+          <strong>Diagnostic des données locales</strong>
+          <p class="muted">Contrôle des identifiants, des liens et des doublons potentiels. Aucune correction ni suppression automatique lors de ce diagnostic.</p>
+          <button class="ghost-btn" id="backup-diagnostic">Lancer le diagnostic</button>
+          <div id="backup-diagnostic-result" role="status"></div>
         </article>
 
         <article class="setting-card">
           <strong>Rappel de sauvegarde</strong>
-          <p class="muted">Le Dashboard te prévient quand ta dernière sauvegarde devient trop ancienne.</p>
+          <p class="muted">Le Dashboard et, si activées, les notifications Cloudflare te rappellent chaque jour de sauvegarder dès que le délai est atteint.</p>
           <div class="backup-reminder-row">
             <label for="backup-reminder-days">Me rappeler après</label>
             <select id="backup-reminder-days">
-              ${[7,14,21,30,60,90].map(days => `<option value="${days}" ${status.reminderDays===days?"selected":""}>${days} jours</option>`).join("")}
+              ${[...new Set([1,3,7,14,21,30,60,90,status.reminderDays])].sort((a,b)=>a-b).map(days => `<option value="${days}" ${status.reminderDays===days?"selected":""}>${days} jours</option>`).join("")}
             </select>
           </div>
         </article>
 
         <article class="setting-card">
           <strong>Historique des sauvegardes</strong>
+          <p class="muted">Jusqu’à 50 exports confirmés.</p>
           <div class="backup-history">
             ${status.history.length
-              ? status.history.slice(0,8).map(entry => `
+              ? status.history.map(entry => `
                 <div class="backup-history-row">
                   <div>
                     <strong>${historyLabel(entry.type)}</strong>
@@ -422,16 +437,17 @@ export async function renderSettings(container) {
       button.textContent = "Téléchargement…";
 
       downloadBackupRaw(prepared.raw, backupFilename());
-      await recordBackupSuccess(prepared, "manual");
+
 
       result.innerHTML = `
         <div class="backup-export-success">
-          <strong>✓ Sauvegarde vérifiée et créée</strong>
+          <strong>✓ Fichier vérifié, téléchargement lancé</strong>
           <span>${prepared.validation.stats.totalItems.toLocaleString("fr-FR")} éléments · ${prepared.validation.stats.storeCount} zones · ${prepared.validation.stats.embeddedFiles} fichiers intégrés · ${escapeHtml(prepared.sizeLabel)}</span>
           ${prepared.checksum ? `<small>SHA-256 : ${escapeHtml(checksumLabel(prepared.checksum))}</small>` : ""}
         </div>`;
 
-      setTimeout(() => renderSettings(container), 1200);
+      result.insertAdjacentHTML("beforeend",'<p class="muted">Confirme quand le fichier est bien enregistré dans Fichiers ou sur ton Mac. Le rappel sera alors reprogrammé.</p><button class="primary-btn" id="confirm-backup">Confirmer l’enregistrement</button>');
+      const confirmation=result.querySelector("#confirm-backup");confirmation.onclick=async()=>{confirmation.disabled=true;try{await recordBackupSuccess(prepared,"manual");window.dispatchEvent(new CustomEvent("myhub:data-changed"));await renderSettings(container);}catch(e){confirmation.disabled=false;alert(e.message||"Impossible d’enregistrer l’historique.");}};
     } catch (error) {
       console.error(error);
       result.innerHTML = `<div class="backup-export-error">✕ ${escapeHtml(error?.message || "Impossible de créer la sauvegarde.")}</div>`;
@@ -458,8 +474,14 @@ export async function renderSettings(container) {
     }
   });
 
+  const verifyInput=container.querySelector("#verify-backup-file");
+  const verifyResult=container.querySelector("#verify-backup-result");
+  container.querySelector("#verify-backup-btn").onclick=()=>verifyInput.click();
+  verifyInput.onchange=async()=>{const f=verifyInput.files?.[0];if(!f)return;verifyResult.textContent="Vérification…";try{const p=await readBackupFile(f);verifyResult.innerHTML='<div class="backup-validation '+(p.validation.valid?'success':'danger')+'"><strong>'+(!p.validation.valid?'Fichier invalide':p.integrityValid?'Structure et empreinte vérifiées':'Structure vérifiée, empreinte absente')+'</strong><p>'+escapeHtml(p.validation.stats?.totalItems??0)+' éléments · '+escapeHtml(p.sizeLabel)+'</p>'+[...p.validation.errors,...p.validation.warnings].map(x=>'<p>'+escapeHtml(x)+'</p>').join("")+'</div>';}catch(e){verifyResult.textContent=e.message;}finally{verifyInput.value="";}};
+  container.querySelector("#backup-diagnostic").onclick=async e=>{const btn=e.currentTarget,result=container.querySelector("#backup-diagnostic-result");btn.disabled=true;result.textContent="Analyse locale…";try{const payload=await exportDatabase(),validation=validateBackup(payload),audit=auditData(payload.stores);result.innerHTML='<p><strong>'+payload.totalItems+' éléments · '+validation.errors.length+' erreur(s) de structure · '+audit.reduce((n,x)=>n+x.count,0)+' anomalie(s) potentielle(s)</strong></p>'+[...validation.errors.map(x=>escapeHtml(x)),...audit.map(x=>escapeHtml(x.label)+" : "+x.count)].map(x=>'<p>'+x+'</p>').join("")+'<p class="muted">Aucune donnée modifiée. Les alertes ne prouvent pas que les données doivent être supprimées.</p>';}catch(err){result.textContent=err.message;}finally{btn.disabled=false;}};
   container.querySelector("#backup-reminder-days").addEventListener("change", async event => {
     await setBackupReminderDays(Number(event.target.value));
     window.dispatchEvent(new CustomEvent("myhub:data-changed"));
+    await renderSettings(container);
   });
 }

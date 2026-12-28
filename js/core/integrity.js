@@ -1,4 +1,4 @@
-import { getAll, putOne, deleteOne } from "./db.js";
+import { getAll, putOne } from "./db.js";
 import { canonicalSportId, sportLabel } from "./sport_catalog.js";
 
 function round(value, digits = 4) {
@@ -91,7 +91,7 @@ export async function runDataIntegrityRepair() {
 
     if (session.status === "in_progress") {
       const started = new Date(session.startedAt || session.createdAt || 0).getTime();
-      if (started && Date.now() - started > 12 * 3600 * 1000) {
+      if (started && !session.staleWorkout && Date.now() - started > 12 * 3600 * 1000) {
         patch.staleWorkout = true;
         report.staleWorkouts++;
       }
@@ -144,7 +144,7 @@ export async function runDataIntegrityRepair() {
 
   for (const set of sets) {
     if (!sessionIds.has(set.sessionId)) {
-      await deleteOne("sportSets", set.id);
+      // Ne pas supprimer d’historique à l’ouverture : le diagnostic le signale.
       report.orphanSportSets++;
     }
   }

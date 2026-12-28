@@ -30,12 +30,12 @@ export async function renderCenter(container){
         ${kind==="tracker"?check("nc-tracker-second","Deuxième rappel quotidien",c.second)+`<div id="nc-tracker-second-fields" ${c.second?"":"hidden"}>${time("nc-tracker-time2","Deuxième rappel",c.time2)}</div>`:""}
         ${DETAIL_KINDS.has(kind)?check("nc-"+kind+"-details","Inclure le nom dans la notification",c.details):""}
         ${kind==="construction"?'<div class="field"><label for="nc-construction-day">Jour</label><select id="nc-construction-day">'+["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"].map((n,i)=>'<option value="'+i+'" '+(c.day===i?"selected":"")+'>'+n+'</option>').join("")+'</select></div>'+check("nc-construction-share","Inclure les chiffres agrégés",c.share)+REVIEW_MODULES.map(([id,n])=>check("nc-review-"+id,n,c.modules.includes(id))).join("")+'<p class="notification-small">Si le bilan n’a pas été synchronisé, un rappel générique sera envoyé. Les conseils restent sur ton appareil.</p>':""}
-        ${kind==="backup"?'<p class="notification-small">Utilise le délai de sauvegarde défini dans Réglages (14 jours par défaut).</p>':""}
+        ${kind==="backup"?'<p class="notification-small">Utilise le délai de sauvegarde défini dans Réglages (3 jours par défaut).</p>':""}
         </div></details></div></section>`;
     }).join("")}</div>
     <section class="notification-card center-save">
       <p class="notification-small">Les titres complets des tâches sont transmis à Cloudflare. Pour les autres modules, les noms ne sont transmis que si l’option correspondante est activée. Les données complètes restent sur cet appareil.</p>
-      <p class="notification-small">Les rappels sont programmés sur 30 jours glissants, sauf le Tracker et le bilan hebdomadaire qui restent actifs. Ouvre MyHub régulièrement pour actualiser les échéances. Une modification hors ligne ne prend effet sur le serveur qu’après synchronisation. Une tâche générée par un autre module peut aussi déclencher son rappel dédié.</p>
+      <p class="notification-small">Les rappels sont programmés sur 30 jours glissants, sauf le Tracker, le bilan hebdomadaire et les sauvegardes (Worker V36.2) qui restent actifs. Ouvre MyHub régulièrement pour actualiser les échéances. Une modification hors ligne ne prend effet sur le serveur qu’après synchronisation. Une tâche générée par un autre module peut aussi déclencher son rappel dédié.</p>
       <div class="center-status" id="nc-status" role="status" aria-live="polite"></div>
       <button type="button" class="primary-btn" id="nc-save">Enregistrer les notifications</button>
       <button type="button" class="ghost-btn" id="nc-test-review">Tester le bilan hebdomadaire</button>

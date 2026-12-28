@@ -159,12 +159,12 @@ export async function exportDatabase() {
   const counts = {};
   let totalItems = 0;
 
-  for (const storeName of Object.keys(STORES)) {
-    const rows = await getAll(storeName);
-    stores[storeName] = rows;
-    counts[storeName] = rows.length;
-    totalItems += rows.length;
-  }
+  const db=await getDb(),names=Object.keys(STORES);
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(names,"readonly");
+    for(const name of names){const req=tx.objectStore(name).getAll();req.onsuccess=()=>{stores[name]=req.result;counts[name]=req.result.length;totalItems+=req.result.length;};}
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error("Export annulé."));tx.onerror=()=>reject(tx.error);
+  });
 
   return {
     app: "MyHub",
@@ -202,6 +202,15 @@ export function validateBackup(payload) {
       }
     }
 
+    for(const name of sourceStores.filter(k=>knownStores.includes(k))){
+      const rows=payload.stores[name];if(!Array.isArray(rows))continue;
+      const key=STORES[name].keyPath,seen=new Set();let duplicates=0,invalid=0;
+      for(const row of rows){const id=row?.[key];if(!row||typeof row!=="object"||Array.isArray(row)||typeof id!=="string"||!id.trim()){invalid++;continue;}if(seen.has(id))duplicates++;seen.add(id);}
+      if(invalid)errors.push(name+" : "+invalid+" identifiant(s) invalide(s).");
+      if(duplicates)errors.push(name+" : "+duplicates+" identifiant(s) en double.");
+      if(payload.counts&&Object.hasOwn(payload.counts,name)&&payload.counts[name]!==rows.length)errors.push(name+" : nombre d’éléments incohérent.");
+    }
+    if(payload.totalItems!=null&&payload.totalItems!==sourceStores.reduce((n,k)=>n+(Array.isArray(payload.stores[k])?payload.stores[k].length:0),0))errors.push("Le nombre total d’éléments est incohérent.");
     const missing = knownStores.filter(name => !sourceStores.includes(name));
     if (missing.length) {
       warnings.push(`${missing.length} zone${missing.length > 1 ? "s" : ""} absente${missing.length > 1 ? "s" : ""} de cette sauvegarde. Elles seront vides en restauration complète.`);

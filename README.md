@@ -1,3 +1,8 @@
+# V36.2 — Fiabilité des sauvegardes
+À la première ouverture, le délai est réglé à 3 jours calendaires (heure de Paris) et le rappel Sauvegardes activé. Ensuite, le délai et l’activation restent modifiables. Rappel quotidien à 09:00 par défaut, heure configurable dans Notifications. Après un export, confirmer l’enregistrement réel du fichier pour remettre le compteur à zéro ; synchronisation Cloudflare nécessaire.
+Le Worker V36.2 accepte les rappels sauvegarde sans expiration ; sans lui, le rappel reste compatible mais expire après 30 jours sans synchronisation. Remplacer le code Worker sans modifier D1, secrets ni cron. Les sauvegardes restent locales.
+Réglages : vérifier un fichier sans restaurer, diagnostic sans écriture, historique jusqu’à 50 exports confirmés. Export cohérent dans une transaction IndexedDB ; vérification des identifiants et des compteurs. Le cache ne remplace plus un script manquant par index.html.
+---
 # MyHub V36.1 — Tracker 2027
 
 - Tracker > Configuration : mettre une ligne en pause, l’archiver comme acquise ou la réactiver. Les réponses déjà enregistrées ne sont pas supprimées. Les changements de statut sont datés ; les jours hors période active ne créent pas de nouvelles attentes.

@@ -1,3 +1,4 @@
+import {ensureBackupPolicy} from "./core/backup_policy.js";
 import {openImmediateTaskModal} from "./core/task_modal_guard.js";
 import {ACTIONS,actionById,actionAvailable,loadFavorites,visibleFavorites,editFavorites} from "./core/quick_actions.js";
 import { renderDashboard } from "./modules/dashboard.js";
@@ -185,17 +186,17 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForServiceWorker) return;
-    if (sessionStorage.getItem("myhub-sw-reloaded-v36.1") === "1") return;
+    if (sessionStorage.getItem("myhub-sw-reloaded-v36.2") === "1") return;
 
     reloadingForServiceWorker = true;
-    sessionStorage.setItem("myhub-sw-reloaded-v36.1", "1");
+    sessionStorage.setItem("myhub-sw-reloaded-v36.2", "1");
     window.location.reload();
   });
 
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "./service-worker.js?v=36.1",
+        "./service-worker.js?v=36.2",
         { updateViaCache: "none" }
       );
 
@@ -207,9 +208,11 @@ if ("serviceWorker" in navigator) {
 }
 
 initTheme();
-startMyHubReminderScheduler();
+
 
 (async () => {
+  try { await ensureBackupPolicy(); } catch(error) { console.error("Réglage sauvegarde :",error); }
+  startMyHubReminderScheduler();
   try {
     await clearMyHubBadge();
     await runDataIntegrityRepair();
@@ -230,6 +233,8 @@ startMyHubReminderScheduler();
 
   const weekly=new URLSearchParams(location.search).get("review")==="weekly";
   if(weekly){prepareConstructionReview();const u=new URL(location.href);u.searchParams.delete("review");history.replaceState(null,"",u.href);}
-  await navigate(weekly?"construction":"dashboard");
+  const backup=new URLSearchParams(location.search).get("backup")==="1";
+  if(backup){const u=new URL(location.href);u.searchParams.delete("backup");history.replaceState(null,"",u.href);}
+  await navigate(weekly?"construction":backup?"settings":"dashboard");
   startAppUpdateWatcher();
 })();

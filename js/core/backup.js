@@ -1,4 +1,5 @@
-import { exportDatabase, validateBackup, importDatabase, getOne, putOne } from "./db.js";
+import {backupDays,backupAge} from "./backup_policy.js";
+import { exportDatabase, validateBackup, importDatabase, getOne, putOne, getDb } from "./db.js";
 
 function bytesToSize(bytes) {
   const n = Number(bytes || 0);
@@ -74,10 +75,9 @@ export function downloadBackupRaw(raw, filename) {
 }
 
 export async function recordBackupSuccess(prepared, type = "manual") {
-  const current = await getOne("settings", "backup.history");
-  const history = Array.isArray(current?.value) ? current.value : [];
   const entry = {
-    date: new Date().toISOString(),
+    date: prepared.payload.exportedAt || new Date().toISOString(),
+    confirmedAt: new Date().toISOString(),
     type,
     totalItems: prepared.validation.stats.totalItems,
     sizeBytes: prepared.bytes,
@@ -86,15 +86,13 @@ export async function recordBackupSuccess(prepared, type = "manual") {
     dbVersion: prepared.payload.dbVersion ?? null
   };
 
-  await putOne("settings", {
-    key: "backup.history",
-    value: [entry, ...history].slice(0, 20)
+  const db=await getDb();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction("settings","readwrite"),store=tx.objectStore("settings"),req=store.get("backup.history");
+    req.onsuccess=()=>{const history=Array.isArray(req.result?.value)?req.result.value:[];store.put({key:"backup.history",value:[entry,...history].slice(0,50)});store.put({key:"backup.lastSuccess",value:entry});};
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error("Historique non enregistré."));tx.onerror=()=>reject(tx.error);
   });
-
-  await putOne("settings", {
-    key: "backup.lastSuccess",
-    value: entry
-  });
+  if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("myhub:notification-data-changed"));
 
   return entry;
 }
@@ -106,25 +104,21 @@ export async function getBackupStatus() {
     getOne("settings", "backup.reminderDays")
   ]);
 
-  const days = Math.max(1, Number(reminderDays?.value || 14));
+  const days = backupDays(reminderDays?.value);
   const entry = last?.value || null;
-
-  let ageDays = null;
-  if (entry?.date) {
-    ageDays = Math.floor((Date.now() - new Date(entry.date).getTime()) / 86400000);
-  }
+  const ageDays=backupAge(entry?.date);
 
   return {
     last: entry,
     history: Array.isArray(history?.value) ? history.value : [],
     reminderDays: days,
     ageDays,
-    due: !entry || ageDays >= days
+    due: ageDays===null || ageDays >= days
   };
 }
 
 export async function setBackupReminderDays(days) {
-  const value = Math.max(1, Math.min(365, Number(days || 14)));
+  const value = backupDays(days);
   await putOne("settings", { key: "backup.reminderDays", value });
   return value;
 }
@@ -149,9 +143,9 @@ export async function readBackupFile(file) {
     delete content.integrity;
     checksum = await sha256(serializeBackup(content));
 
-    if (checksum && checksum !== expectedChecksum) {
+    if (!checksum || checksum !== expectedChecksum) {
       validation.valid = false;
-      validation.errors.push("L'empreinte de la sauvegarde ne correspond pas au contenu. Le fichier semble avoir été modifié ou endommagé.");
+      validation.errors.push("Impossible de confirmer l’empreinte SHA-256 du fichier. Le fichier est altéré ou le contrôle indisponible.");
     }
   } else {
     checksum = await sha256(raw);
@@ -175,7 +169,7 @@ export async function readBackupFile(file) {
 export async function createSafetyBackupDownload() {
   const prepared = await prepareBackup();
   downloadBackupRaw(prepared.raw, backupFilename("MyHub_Safety_Before_Restore"));
-  await recordBackupSuccess(prepared, "safety-before-restore");
+  // Un téléchargement lancé ne prouve pas que le fichier a été enregistré.
   return prepared;
 }
 
